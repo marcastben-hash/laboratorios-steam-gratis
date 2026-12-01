@@ -90,8 +90,8 @@ var DATA={
     "en": "Ash & gases"
    },
    "what": {
-    "es": "Cuando hace erupción, salen ceniza, humo y gases que suben muy alto.",
-    "en": "In an eruption, ash, smoke and gases shoot high into the sky."
+    "es": "Cuando hace erupción, salen ceniza, vapor de agua y otros gases que suben muy alto.",
+    "en": "In an eruption, ash, water vapor and other gases shoot high into the sky."
    }
   },
   {
@@ -225,8 +225,8 @@ function pick(i){ sel=i; seen[i]=1; var p=DATA.parts[i]; el('eName').textContent
   var n=Object.keys(seen).length; el('prog').textContent=L(UI.prog)+': '+n+'/'+DATA.parts.length;
   report('learn',{part:i}); if(n>=DATA.parts.length && !reported){ reported=true; report('done',{explored:n}); }
 }
-function renderQuiz(){ var h='<div class="ptitle">'+L(UI.quizT)+'</div>'; DATA.quiz.forEach(function(q,qi){ h+='<div class="qq">'+(qi+1)+'. '+L(q.q)+'</div>'; q.o.forEach(function(o,oi){ h+='<button class="opt" data-q="'+qi+'" data-o="'+oi+'">'+L(o)+'</button>'; }); }); el('quiz').innerHTML=h;
-  el('quiz').querySelectorAll('.opt').forEach(function(b){ b.onclick=function(){ var qi=+b.dataset.q, oi=+b.dataset.o; var q=DATA.quiz[qi]; var box=b.parentNode; if(box._done) return; box._done=1;
+function renderQuiz(){ var h='<div class="ptitle">'+L(UI.quizT)+'</div>'; DATA.quiz.forEach(function(q,qi){ h+='<div class="qq">'+(qi+1)+'. '+L(q.q)+'</div>'; q.o.forEach(function(o,oi){ h+='<button class="opt" data-q="'+qi+'" data-o="'+oi+'">'+L(o)+'</button>'; }); }); el('quiz').innerHTML=h; el('quiz')._d={};
+  el('quiz').querySelectorAll('.opt').forEach(function(b){ b.onclick=function(){ var qi=+b.dataset.q, oi=+b.dataset.o; var q=DATA.quiz[qi]; var box=el('quiz'); box._d=box._d||{}; if(box._d[qi]) return; box._d[qi]=1;
     el('quiz').querySelectorAll('.opt[data-q="'+qi+'"]').forEach(function(x){ if(+x.dataset.o===q.a) x.classList.add('ok'); }); if(oi!==q.a) b.classList.add('no'); report('save',{quiz:qi,ok:oi===q.a}); }; }); }
 function setLang(l){ lang=l; el('bEs').classList.toggle('on',l==='es'); el('bEn').classList.toggle('on',l==='en');
   el('ttl').textContent=L(DATA.title); el('sub').textContent=L(DATA.sub); el('intro').innerHTML=L(DATA.intro); el('lblParts').textContent=L(UI.parts);

@@ -45,7 +45,7 @@
   .slider input[type=range]{ width:100%; accent-color:var(--aqua); }
   .readouts{ display:flex; gap:6px; }
   .ro{ flex:1; border:1px solid var(--line); background:#fbfdff; border-radius:10px; padding:7px 6px; text-align:center; }
-  .ro .rl{ font-size:8.5px; text-transform:uppercase; letter-spacing:.4px; color:var(--muted); font-weight:700; }
+  .ro .rl{ font-size:8.5px; text-transform:none; letter-spacing:.4px; color:var(--muted); font-weight:700; }
   .ro .rv{ font-size:14px; font-weight:700; color:var(--navy); font-variant-numeric:tabular-nums; line-height:1.25; }
   .ro .ru{ font-size:8.5px; color:var(--muted); }
   .veq{ margin-top:8px; background:#f3fbfd; border:1px solid #d4eef4; border-left:3px solid var(--aqua); border-radius:10px; padding:8px 10px; font-size:12px; color:var(--aqua-d); font-weight:700; text-align:center; font-variant-numeric:tabular-nums; }
@@ -67,7 +67,7 @@
   /* ficha */
   #card{ display:none; } #card.show{ display:block; }
   #cName{ font-size:13px; font-weight:700; color:var(--navy); line-height:1.3; margin-bottom:6px; }
-  .field{ margin:8px 0; } .field .lbl{ font-size:9.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); font-weight:700; margin-bottom:2px; }
+  .field{ margin:8px 0; } .field .lbl{ font-size:9.5px; text-transform:none; letter-spacing:.5px; color:var(--muted); font-weight:700; margin-bottom:2px; }
   .field .val{ font-size:12px; line-height:1.5; color:var(--ink); }
   .q{ background:#f3fbfd; border:1px solid #d4eef4; border-left:3px solid var(--aqua); border-radius:10px; padding:9px 11px; margin-top:10px; }
   .q .lbl{ color:var(--aqua-d); }
@@ -175,9 +175,9 @@ var I18N = {
        tagFree:'Onda viajera en una cuerda', tagTwo:'Interferencia: onda 1 + onda 2 = suma',
        tagStand:'¡Onda estacionaria! Nodos y antinodos fijos',
        hintFree:'Activa la onda opuesta para ver la interferencia y la suma.',
-       hintTwo:'Cuando ambas ondas tienen igual f y λ, la suma se queda quieta: onda estacionaria.',
+       hintTwo:'Cuando ambas ondas tienen igual A, f y λ y viajan en sentidos opuestos, la suma ya no avanza: onda estacionaria.',
        chT:'Retos', cardName:'La ciencia de las ondas',
-       lev1Task:'Ajusta f y λ para que la rapidez sea v ≈ 3,0 m/s (recuerda v = f·λ).',
+       lev1Task:'Ajusta f y λ para que la rapidez sea v ≈ 3.0 m/s (recuerda v = f·λ).',
        lev2Task:'Activa la onda opuesta y crea una onda estacionaria con exactamente 3 nodos visibles.',
        lev3Task:'Con la onda opuesta activa, logra interferencia destructiva total en este instante (la suma casi plana).',
        chWin:'¡Logrado! ', chMid:'Muy cerca, ajusta un poco. ', chBad:'Aún no. ',
@@ -185,11 +185,11 @@ var I18N = {
        nodes:'nodos', anti:'antinodos', sumW:'suma', w1:'onda 1', w2:'onda 2',
        node:'nodo', antinode:'antinodo', crest:'cresta', lambdaMark:'λ',
        f1:'Amplitud, frecuencia y longitud de onda',
-       f1v:'La amplitud A es la altura máxima de la onda (su energía). La frecuencia f es cuántos ciclos pasan por segundo (en hertz, Hz). La longitud de onda λ es la distancia entre dos crestas seguidas. El periodo T = 1/f es lo que tarda un ciclo.',
+       f1v:'La amplitud A es la altura máxima de la onda: a mayor amplitud, más energía transporta. La frecuencia f es cuántos ciclos pasan por segundo (en hertz, Hz). La longitud de onda λ es la distancia entre dos crestas seguidas. El periodo T = 1/f es lo que tarda un ciclo.',
        f2:'La ecuación v = f·λ',
-       f2v:'La rapidez de una onda es v = f·λ. Si subes la frecuencia o la longitud de onda, la onda viaja más rápido. En una misma cuerda v es fija, así que f y λ son inversamente proporcionales: más f significa menos λ.',
+       f2v:'La rapidez de una onda cumple v = f·λ, pero la fija el medio (por ejemplo, la tensión y el grosor de la cuerda). En este laboratorio puedes elegir f y λ por separado, que es como cambiar de cuerda: por eso cambia v. En una misma cuerda v es fija, así que f y λ son inversamente proporcionales: más f significa menos λ.',
        f3:'Superposición e interferencia',
-       f3v:'Cuando dos ondas coinciden, sus desplazamientos se suman (principio de superposición). Si las crestas coinciden, la suma crece: interferencia constructiva. Si una cresta cae sobre un valle, se cancelan: interferencia destructiva.',
+       f3v:'Cuando dos ondas coinciden, sus desplazamientos se suman (principio de superposición). Si las crestas coinciden, la suma crece: interferencia constructiva. Si una cresta cae sobre un valle, se restan (y si son iguales, se cancelan): interferencia destructiva.',
        f4:'Ondas estacionarias',
        f4v:'Dos ondas iguales que viajan en sentidos opuestos forman una onda estacionaria: parece no avanzar. Tiene puntos fijos que nunca se mueven (nodos) y puntos que oscilan al máximo (antinodos). Así vibran las cuerdas de una guitarra.',
        fQ:'Pregunta guía',
@@ -203,7 +203,7 @@ var I18N = {
        tagFree:'Traveling wave on a string', tagTwo:'Interference: wave 1 + wave 2 = sum',
        tagStand:'Standing wave! Fixed nodes and antinodes',
        hintFree:'Turn on the opposite wave to see interference and the sum.',
-       hintTwo:'When both waves share f and λ, the sum stands still: a standing wave.',
+       hintTwo:'When both waves share A, f and λ and travel in opposite directions, the sum no longer travels: a standing wave.',
        chT:'Challenges', cardName:'The science of waves',
        lev1Task:'Tune f and λ so the speed is v ≈ 3.0 m/s (remember v = f·λ).',
        lev2Task:'Turn on the opposite wave and make a standing wave with exactly 3 visible nodes.',
@@ -213,11 +213,11 @@ var I18N = {
        nodes:'nodes', anti:'antinodes', sumW:'sum', w1:'wave 1', w2:'wave 2',
        node:'node', antinode:'antinode', crest:'crest', lambdaMark:'λ',
        f1:'Amplitude, frequency and wavelength',
-       f1v:'Amplitude A is the wave’s peak height (its energy). Frequency f is how many cycles pass per second (in hertz, Hz). Wavelength λ is the distance between two consecutive crests. The period T = 1/f is the time for one cycle.',
+       f1v:'Amplitude A is the wave’s peak height: the larger the amplitude, the more energy it carries. Frequency f is how many cycles pass per second (in hertz, Hz). Wavelength λ is the distance between two consecutive crests. The period T = 1/f is the time for one cycle.',
        f2:'The equation v = f·λ',
-       f2v:'A wave’s speed is v = f·λ. Raising frequency or wavelength makes the wave travel faster. On one string v is fixed, so f and λ are inversely proportional: more f means less λ.',
+       f2v:'A wave’s speed obeys v = f·λ, but it is set by the medium (for example, the tension and thickness of the string). In this lab you can pick f and λ separately, which is like switching strings: that is why v changes. On one string v is fixed, so f and λ are inversely proportional: more f means less λ.',
        f3:'Superposition and interference',
-       f3v:'When two waves overlap, their displacements add (the superposition principle). If crests line up, the sum grows: constructive interference. If a crest meets a trough, they cancel: destructive interference.',
+       f3v:'When two waves overlap, their displacements add (the superposition principle). If crests line up, the sum grows: constructive interference. If a crest meets a trough, they subtract (and cancel if they are equal): destructive interference.',
        f4:'Standing waves',
        f4v:'Two identical waves traveling in opposite directions form a standing wave: it seems not to move. It has fixed points that never move (nodes) and points that oscillate fully (antinodes). This is how guitar strings vibrate.',
        fQ:'Guiding question',
@@ -241,7 +241,8 @@ function fail(msg){ var e=document.getElementById('err'); e.style.display='flex'
 /* ====================== Estado físico ====================== */
 // Parámetros físicos del estudiante (unidades "didácticas"):
 //   A en píxeles de amplitud visual, f en Hz, lambda en metros.
-//   Escala espacial: PXPM píxeles = 1 metro en el eje x.
+//   Escala espacial: la pantalla muestra siempre SPAN_M metros (PXPM se recalcula al redimensionar).
+var SPAN_M = 5;          // metros visibles en el eje x
 var PXPM = 110;          // px por metro
 var state = { A:40, f:1.0, lambda:2.0, two:false };
 var t = 0;               // tiempo de simulación (s), avanza con timestep fijo
@@ -306,7 +307,7 @@ function standingNodeCount(){
   // x desde 0; nodos en x = n*pi/k = n*lambda/2
   var half = state.lambda/2;
   if (half<=0) return 0;
-  return Math.floor(span/half) + 1;             // incluye el del borde izquierdo
+  return Math.floor(span/half + 1e-9) + 1;             // incluye el del borde izquierdo
 }
 function checkChallenge(){
   var v=document.getElementById('chVerdict');
@@ -343,7 +344,7 @@ function updateScore(){
 
 /* ====================== Canvas ====================== */
 var cv=document.getElementById('cv'), ctx=cv.getContext('2d'), W=0,H=0,DPR=1;
-function resize(){ var st=document.getElementById('stage'); DPR=Math.min(window.devicePixelRatio||1,2); W=st.clientWidth; H=st.clientHeight; cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
+function resize(){ var st=document.getElementById('stage'); DPR=Math.min(window.devicePixelRatio||1,2); W=st.clientWidth; H=st.clientHeight; if (W>0) PXPM=W/SPAN_M; cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
 window.addEventListener('resize', resize);
 
 // y de la onda 1 (viaja a la derecha): A sin(kx - wt)
@@ -440,7 +441,7 @@ function markNodesAntinodes(yc){
   // nodos donde sin(kx)=0 → x = n*half
   ctx.save();
   var nNodes=0;
-  for (var xm=0; xm*PXPM<=W; xm+=half){
+  for (var xm=0; xm*PXPM<=W+0.5; xm+=half){
     var x=xm*PXPM;
     // línea fina vertical de referencia del nodo
     ctx.strokeStyle='rgba(11,10,46,.16)'; ctx.lineWidth=1; ctx.setLineDash([2,4]);

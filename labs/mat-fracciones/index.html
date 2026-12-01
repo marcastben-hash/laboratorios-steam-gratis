@@ -75,7 +75,7 @@
 <div id="app">
   <header class="labtop">
     <img class="logo" src="../../assets/logo.png" alt="Campvs AI" onerror="this.style.display='none'"/>
-    <div class="tt"><span class="ttl" id="ttl">Laboratorio de Materia y Fuerzas</span><span class="sub" id="sub">Ciencias · Módulo 1</span></div>
+    <div class="tt"><span class="ttl" id="ttl">Laboratorio de Fracciones</span><span class="sub" id="sub">Matemáticas · Fracciones</span></div>
     <span class="chip" id="gradeChip">1°</span>
     <div class="lang"><button id="bEs" class="on">ES</button><button id="bEn">EN</button></div>
   </header>
@@ -101,9 +101,9 @@
 <script>
 /* ====================== DATOS DEL LABORATORIO ====================== */
 var STUDIO_ID = 'mat-fracciones';
-var META = { title:{ es:"Laboratorio de Fracciones", en:"Fractions Lab" }, sub:{ es:"Matemáticas · Módulo 3", en:"Math · Module 3" } };
-var ROUNDS = [{tier:1,goal:{es:"¿Entero o mitad?",en:"Whole or half?"},buckets:[{id:"ent",e:"🍕",label:{es:"Entero",en:"Whole"}},{id:"mit",e:"🌗",label:{es:"Mitad",en:"Half"}}],items:[{e:"🍕",label:{es:"",en:""},bucket:"ent"},{e:"🟠",label:{es:"",en:""},bucket:"ent"},{e:"🌕",label:{es:"",en:""},bucket:"ent"},{e:"🌗",label:{es:"",en:""},bucket:"mit"},{e:"◑",label:{es:"",en:""},bucket:"mit"},{e:"🍰",label:{es:"media",en:"half"},bucket:"mit"}]},{tier:2,goal:{es:"¿Menor o mayor que 1/2?",en:"Less or greater than 1/2?"},buckets:[{id:"lt",e:"⬇️",label:{es:"Menor que ½",en:"Less than ½"}},{id:"gt",e:"⬆️",label:{es:"Mayor que ½",en:"Greater than ½"}}],items:[{e:"1/4",label:{es:"",en:""},bucket:"lt"},{e:"1/3",label:{es:"",en:""},bucket:"lt"},{e:"1/5",label:{es:"",en:""},bucket:"lt"},{e:"3/4",label:{es:"",en:""},bucket:"gt"},{e:"2/3",label:{es:"",en:""},bucket:"gt"},{e:"4/5",label:{es:"",en:""},bucket:"gt"}]},{tier:2,goal:{es:"Fracción a porcentaje",en:"Fraction to percent"},buckets:[{id:"p25",e:"25%",label:{es:"25%",en:"25%"}},{id:"p50",e:"50%",label:{es:"50%",en:"50%"}},{id:"p100",e:"100%",label:{es:"100%",en:"100%"}}],items:[{e:"1/4",label:{es:"",en:""},bucket:"p25"},{e:"2/8",label:{es:"",en:""},bucket:"p25"},{e:"1/2",label:{es:"",en:""},bucket:"p50"},{e:"2/4",label:{es:"",en:""},bucket:"p50"},{e:"4/4",label:{es:"",en:""},bucket:"p100"},{e:"3/3",label:{es:"",en:""},bucket:"p100"}]},{tier:3,goal:{es:"¿Menor, igual o mayor que 1?",en:"Less, equal or greater than 1?"},buckets:[{id:"lt",e:"⬇️",label:{es:"Menor que 1",en:"< 1"}},{id:"eq",e:"🟰",label:{es:"Igual a 1",en:"= 1"}},{id:"gt",e:"⬆️",label:{es:"Mayor que 1",en:"> 1"}}],items:[{e:"3/4",label:{es:"",en:""},bucket:"lt"},{e:"2/5",label:{es:"",en:""},bucket:"lt"},{e:"4/4",label:{es:"",en:""},bucket:"eq"},{e:"6/6",label:{es:"",en:""},bucket:"eq"},{e:"5/4",label:{es:"",en:""},bucket:"gt"},{e:"7/3",label:{es:"",en:""},bucket:"gt"}]}];
-/* ====================== MOTOR (compartido por los 7 labs CIE) ====================== */
+var META = { title:{ es:"Laboratorio de Fracciones", en:"Fractions Lab" }, sub:{ es:"Matemáticas · Fracciones", en:"Math · Fractions" } };
+var ROUNDS = [{tier:1,goal:{es:"¿Entero o mitad?",en:"Whole or half?"},buckets:[{id:"ent",e:"🌕",label:{es:"Entero",en:"Whole"}},{id:"mit",e:"🌗",label:{es:"Mitad",en:"Half"}}],items:[{e:"🍪",label:{es:"",en:""},bucket:"ent"},{e:"🟠",label:{es:"",en:""},bucket:"ent"},{e:"🌕",label:{es:"",en:""},bucket:"ent"},{e:"🌗",label:{es:"",en:""},bucket:"mit"},{e:"◑",label:{es:"",en:""},bucket:"mit"},{e:"◐",label:{es:"",en:""},bucket:"mit"}]},{tier:2,goal:{es:"¿Menor o mayor que 1/2?",en:"Less or greater than 1/2?"},buckets:[{id:"lt",e:"⬇️",label:{es:"Menor que ½",en:"Less than ½"}},{id:"gt",e:"⬆️",label:{es:"Mayor que ½",en:"Greater than ½"}}],items:[{e:"1/4",label:{es:"",en:""},bucket:"lt"},{e:"1/3",label:{es:"",en:""},bucket:"lt"},{e:"1/5",label:{es:"",en:""},bucket:"lt"},{e:"3/4",label:{es:"",en:""},bucket:"gt"},{e:"2/3",label:{es:"",en:""},bucket:"gt"},{e:"4/5",label:{es:"",en:""},bucket:"gt"}]},{tier:3,goal:{es:"Fracción a porcentaje",en:"Fraction to percent"},buckets:[{id:"p25",e:"25%",label:{es:"25%",en:"25%"}},{id:"p50",e:"50%",label:{es:"50%",en:"50%"}},{id:"p100",e:"100%",label:{es:"100%",en:"100%"}}],items:[{e:"1/4",label:{es:"",en:""},bucket:"p25"},{e:"2/8",label:{es:"",en:""},bucket:"p25"},{e:"1/2",label:{es:"",en:""},bucket:"p50"},{e:"2/4",label:{es:"",en:""},bucket:"p50"},{e:"4/4",label:{es:"",en:""},bucket:"p100"},{e:"3/3",label:{es:"",en:""},bucket:"p100"}]},{tier:3,goal:{es:"¿Menor, igual o mayor que 1?",en:"Less, equal or greater than 1?"},buckets:[{id:"lt",e:"⬇️",label:{es:"Menor que 1",en:"< 1"}},{id:"eq",e:"🟰",label:{es:"Igual a 1",en:"= 1"}},{id:"gt",e:"⬆️",label:{es:"Mayor que 1",en:"> 1"}}],items:[{e:"3/4",label:{es:"",en:""},bucket:"lt"},{e:"2/5",label:{es:"",en:""},bucket:"lt"},{e:"4/4",label:{es:"",en:""},bucket:"eq"},{e:"6/6",label:{es:"",en:""},bucket:"eq"},{e:"5/4",label:{es:"",en:""},bucket:"gt"},{e:"7/3",label:{es:"",en:""},bucket:"gt"}]}];
+/* ====================== MOTOR ====================== */
 var Q = new URLSearchParams(location.search);
 var lang = Q.get('lang')==='en' ? 'en' : 'es';
 var GR = ['PK','K','1','2','3','4','5','6','7','8','9','10','11','12'];
@@ -118,7 +118,7 @@ var UI = {
   tapItem:{es:'Toca una ficha y luego su caja.',en:'Tap a chip, then its box.'},
   great:{es:['¡Excelente!','¡Muy bien!','¡Genial!','¡Lo lograste!'],en:['Excellent!','Great job!','Awesome!','You did it!']},
   tryAgain:{es:'Mmm… esa no va ahí. ¡Prueba otra caja!',en:'Hmm… not there. Try another box!'},
-  roundDone:{es:'Reto completado',en:'Round complete'},
+  roundDone:{es:'completado',en:'complete'},
   allDone:{es:'¡Completaste el laboratorio!',en:'You finished the lab!'},
   reto:{es:'Reto',en:'Round'}, ofY:{es:'de',en:'of'}
 };
@@ -205,7 +205,7 @@ function showOverlay(isFinal, s){
   } else {
     el('ovTitle').textContent = pick(L(UI.great));
     var last = (ri+1>=rounds.length);
-    el('ovText').textContent = L(UI.roundDone) + ' ' + (ri+1) + ' ' + L(UI.ofY) + ' ' + rounds.length;
+    el('ovText').textContent = L(UI.reto) + ' ' + (ri+1) + ' ' + L(UI.ofY) + ' ' + rounds.length + ' ' + L(UI.roundDone);
     el('ovBtn').textContent = last ? L(UI.finish) : L(UI.next);
   }
   el('ov').style.display='flex';

@@ -56,12 +56,12 @@
   .toolrow button.on{ background:var(--amarillo); color:#3a2c00; border-color:var(--amarillo); }
   .readouts{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; margin:11px 0; }
   .ro{ background:#f7f9fc; border:1px solid var(--line); border-radius:10px; padding:7px 8px; text-align:center; }
-  .ro .k{ font-size:9px; text-transform:uppercase; letter-spacing:.3px; color:var(--muted); }
+  .ro .k{ font-size:9px; text-transform:none; letter-spacing:.3px; color:var(--muted); }
   .ro .v{ font-size:14px; font-weight:700; color:var(--navy); font-variant-numeric:tabular-nums; }
   #invBox{ display:none; background:#fffdf3; border:1px solid #f1e6b6; border-radius:11px; padding:10px; margin-bottom:12px; }
   #invBox.show{ display:block; }
   #invBox .it{ font-size:11px; color:var(--ink); margin-bottom:6px; }
-  #zoneBar{ position:relative; height:12px; border-radius:99px; background:linear-gradient(90deg,#9fd0ff 0%,#9fd0ff 28%,#7ee0a8 28%,#7ee0a8 56%,#ffb27a 56%,#ff8b6b 100%); }
+  #zoneBar{ position:relative; height:12px; border-radius:99px; background:linear-gradient(90deg,#9fd0ff 0%,#9fd0ff 56%,#7ee0a8 56%,#7ee0a8 84%,#ffb27a 84%,#ff8b6b 100%); }
   #zoneMark{ position:absolute; top:-3px; width:3px; height:18px; background:var(--navy); border-radius:2px; transform:translateX(-50%); left:50%; transition:left .15s; }
   #zoneVerdict{ font-size:12px; font-weight:700; margin-top:7px; text-align:center; }
   .concept{ font-size:11.5px; color:var(--ink); line-height:1.5; background:#f3fbfd; border:1px solid #d4eef4; border-left:3px solid var(--aqua); border-radius:10px; padding:9px 11px; }
@@ -156,23 +156,24 @@ var I18N = {
        expT:'Experimento', ctrlT:'Condiciones', conceptT:'Qué está pasando', investig:'Investigador',
        cTemp:'Temperatura', cConc:'Concentración', cSurf:'Superficie de contacto',
        cold:'fría', hot:'caliente', low:'baja', high:'alta', grain:'grano', powder:'polvo',
-       run:'▶ Iniciar', reset:'↺ Reiniciar', tagIdle:'Ajusta y pulsa Iniciar', tagRun:'Reaccionando…', tagDone:'Reacción completa',
+       run:'▶ Iniciar', reset:'↺ Reiniciar', tagIdle:'Ajusta y pulsa Iniciar', tagRun:'Reaccionando…', tagDone:'Reacción completa', tagStop:'Se acabó el tiempo: la reacción no terminó',
        roRate:'Rapidez', roT90:'t 90%', roProd:'Producto',
        slow:'lenta', medium:'media', fast:'rápida', concLow:'baja', concMed:'media', concHigh:'alta',
        invTip:'Mueve los deslizadores para que la reacción termine dentro de la zona verde (ni muy lenta ni muy rápida).',
        zSlow:'🐢 Muy lenta — sube temperatura, concentración o superficie', zFast:'🔥 Muy rápida — baja alguna condición', zGreen:'✅ ¡Zona verde! Reacción óptima',
-       prodT:'producto (%)', timeT:'tiempo (s)', greenHits:'zonas verde',
+       prodT:'producto (%)', timeT:'tiempo (s)', greenHits:'zonas verdes',
        cActiv:'Toda reacción necesita una <b>energía de activación</b> para empezar. Las condiciones cambian cuántos choques entre partículas la superan por segundo.',
        cTempX:'<b>La temperatura manda aquí:</b> más calor da a las partículas más energía para superar la energía de activación → más choques efectivos → reacción más rápida (regla práctica: ~2× por cada +10 °C).',
        cConcX:'<b>La concentración manda aquí:</b> más partículas en el mismo volumen = más choques por segundo → reacción más rápida.',
-       cSurfX:'<b>La superficie manda aquí:</b> el polvo expone mucha más área que el grano entero, así que choca y reacciona más rápido.' },
+       cSurfX:'<b>La superficie manda aquí:</b> el polvo expone mucha más área que el grano entero, así que hay más choques por segundo y reacciona más rápido.',
+       cEnzX:'<b>La temperatura manda aquí, pero con un límite:</b> la levadura tiene una enzima (catalasa) que acelera la descomposición del agua oxigenada. Un poco de calor la acelera, pero por encima de unos 40 °C la enzima se daña y la reacción se frena.' },
   en:{ brand:'Reaction Rate Lab', subt:'Chemistry · how reactions change with conditions', chip:'Chemistry',
        goalBadge:'Challenge', goalText:'Set the conditions and press Start. Watch the curve.',
        expT:'Experiment', ctrlT:'Conditions', conceptT:'What is happening', investig:'Researcher',
-       cTemp:'Temperature', cConc:'Concentration', cSurf:'Contact surface',
+       cTemp:'Temperature', cConc:'Concentration', cSurf:'Surface area',
        cold:'cold', hot:'hot', low:'low', high:'high', grain:'grain', powder:'powder',
-       run:'▶ Start', reset:'↺ Reset', tagIdle:'Set conditions and Start', tagRun:'Reacting…', tagDone:'Reaction complete',
-       roRate:'Speed', roT90:'t 90%', roProd:'Product',
+       run:'▶ Start', reset:'↺ Reset', tagIdle:'Set conditions and Start', tagRun:'Reacting…', tagDone:'Reaction complete', tagStop:'Time is up: the reaction did not finish',
+       roRate:'Rate', roT90:'t 90%', roProd:'Product',
        slow:'slow', medium:'medium', fast:'fast', concLow:'low', concMed:'medium', concHigh:'high',
        invTip:'Move the sliders so the reaction finishes inside the green zone (not too slow, not too fast).',
        zSlow:'🐢 Too slow — raise temperature, concentration or surface', zFast:'🔥 Too fast — lower a condition', zGreen:'✅ Green zone! Optimal reaction',
@@ -180,7 +181,8 @@ var I18N = {
        cActiv:'Every reaction needs an <b>activation energy</b> to start. Conditions change how many particle collisions beat it per second.',
        cTempX:'<b>Temperature rules here:</b> more heat gives particles more energy to overcome the activation energy → more effective collisions → faster reaction (rule of thumb: ~2× per +10 °C).',
        cConcX:'<b>Concentration rules here:</b> more particles in the same volume = more collisions per second → faster reaction.',
-       cSurfX:'<b>Surface rules here:</b> powder exposes much more area than a whole grain, so it collides and reacts faster.' }
+       cSurfX:'<b>Surface rules here:</b> powder exposes much more area than a whole grain, so there are more collisions per second and it reacts faster.',
+       cEnzX:'<b>Temperature rules here, but with a limit:</b> yeast contains an enzyme (catalase) that speeds up the breakdown of hydrogen peroxide. A little heat speeds it up, but above about 40 °C the enzyme is damaged and the reaction slows down.' }
 };
 var Q = new URLSearchParams(location.search);
 var lang = (Q.get('lang') === 'en') ? 'en' : 'es';
@@ -210,10 +212,12 @@ var curExp = EXPS[0];
 var TMAX = 16;                 // eje de tiempo (s)
 var TARGET_LO = 4.5, TARGET_HI = 9; // zona verde: t90 (s)
 var cond = { temp:20, conc:50, surf:50 };
-function tempF(){ return Math.pow(2,(cond.temp-20)/12); }
+function tempF(){ return Math.pow(2,(cond.temp-20)/10); }   // regla práctica: ~2× por cada +10 °C
+// la levadura actúa por una enzima (catalasa): por encima de ~40 °C se desnaturaliza y la reacción se frena
+function enzF(){ return curExp.id==='peroxido' ? 1/(1+Math.exp((cond.temp-45)/4)) : 1; }
 function concF(){ return 0.4 + 1.6*(cond.conc/100); }
 function surfF(){ return 0.5 + 1.5*(cond.surf/100); }
-function kNow(){ return Math.max(0.04, Math.min(1.6, curExp.k0*tempF()*concF()*surfF())); }
+function kNow(){ return Math.max(0.04, Math.min(1.6, curExp.k0*tempF()*enzF()*concF()*surfF())); }
 function t90of(k){ return Math.log(10)/k; }   // tiempo para 90%
 
 /* ====================== Estado ====================== */
@@ -266,7 +270,7 @@ function updateReadouts(){
   else { v.textContent=T('zGreen'); v.style.color='#16a34a'; }
 }
 function updateConcept(){
-  var key = curExp.star==='temp'?'cTempX':curExp.star==='conc'?'cConcX':'cSurfX';
+  var key = curExp.id==='peroxido'?'cEnzX':curExp.star==='temp'?'cTempX':curExp.star==='conc'?'cConcX':'cSurfX';
   document.getElementById('concept').innerHTML = T(key)+' '+T('cActiv');
 }
 function updateScore(){ document.getElementById('okMark').textContent = invMode? ('🎯 '+greenHits+' '+T('greenHits')) : ('🧪 '+runs); }
@@ -286,7 +290,7 @@ function update(dt){
     P += r*dt; t += dt;
     samples.push({t:t,P:P});
     document.getElementById('roProd').textContent = Math.round(P*100)+'%';
-    if (P>=0.995 || t>=TMAX){ phase='done'; setTag(T('tagDone')); finishRun(k); }
+    if (P>=0.995 || t>=TMAX){ phase='done'; setTag(P>=0.985?T('tagDone'):T('tagStop')); finishRun(k); }
   }
   // burbujas según rapidez instantánea (también un poco en idle si rápido, para previsualizar)
   var emit = (phase==='run')? r*46 : 0;
