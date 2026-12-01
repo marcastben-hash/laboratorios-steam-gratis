@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Laboratorios STEAM gratis · Campvs</title>
+<meta name="description" content="Laboratorios 2D interactivos y gratuitos de Biología, Ciencias, Matemáticas, Física y Química para docentes." />
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Russo+One&family=Poppins:wght@300;400;500;600;700&display=swap');
+  :root{ --navy:#060036; --aqua:#0891B2; --ink:#0b0a2e; --muted:#5b6472; --line:#e6e8ee; --bg:#f5f7fb; --card:#fff; --title:"Russo One",system-ui,sans-serif; --body:"Poppins",system-ui,sans-serif; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:var(--body); background:var(--bg); color:var(--ink); }
+  header{ display:flex; align-items:center; gap:14px; padding:16px 20px; background:var(--card); border-bottom:1px solid var(--line); }
+  header img{ height:38px; }
+  h1{ font-family:var(--title); font-size:22px; color:var(--navy); margin:0; font-weight:400; }
+  main{ max-width:920px; margin:0 auto; padding:24px 20px 40px; }
+  p.lead{ color:var(--muted); line-height:1.55; margin:0 0 22px; }
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:6px; box-shadow:0 6px 22px rgba(6,0,54,.07); }
+  .card .mat{ font-size:11px; text-transform:uppercase; letter-spacing:.5px; color:var(--aqua); font-weight:700; }
+  .card h2{ font-family:var(--title); font-size:16px; font-weight:400; color:var(--navy); margin:0; }
+  .card .links{ margin-top:auto; padding-top:10px; display:flex; gap:12px; flex-wrap:wrap; font-size:13px; }
+  .card a{ color:var(--aqua); font-weight:600; text-decoration:none; } .card a:hover{ text-decoration:underline; }
+  .card a.open{ background:var(--aqua); color:#fff; padding:6px 12px; border-radius:8px; } .card a.open:hover{ text-decoration:none; opacity:.9; }
+  footer{ text-align:center; font-size:12px; color:var(--muted); padding:18px 20px 28px; line-height:1.6; }
+  footer a{ color:var(--aqua); text-decoration:none; font-weight:600; }
+</style>
+</head>
+<body>
+<header>
+  <img src="assets/logo.png" alt="Campvs AI" onerror="this.style.display='none'" />
+  <h1>Laboratorios STEAM gratis</h1>
+</header>
+<main>
+  <p class="lead">Laboratorios 2D interactivos para el aula. Gratis, sin registro y sin instalación: abre el que necesites y úsalo con tus estudiantes. Disponibles en español e inglés.</p>
+  <div class="grid">
+    <article class="card"><span class="mat">Biología</span><h2>Explora la Célula</h2><div class="links"><a class="open" href="labs/bio-celula/index.html">Abrir</a><a href="https://campvs.ai" target="_blank" rel="noopener">Versión 3D en Campvs</a></div></article>
+    <article class="card"><span class="mat">Ciencias</span><h2>Partes de un Volcán</h2><div class="links"><a class="open" href="labs/cie-volcan/index.html">Abrir</a><a href="https://campvs.ai" target="_blank" rel="noopener">Versión 3D en Campvs</a></div></article>
+    <article class="card"><span class="mat">Matemáticas</span><h2>Laboratorio de Fracciones</h2><div class="links"><a class="open" href="labs/mat-fracciones/index.html">Abrir</a><a href="https://campvs.ai" target="_blank" rel="noopener">Versión 3D en Campvs</a></div></article>
+    <article class="card"><span class="mat">Física</span><h2>Laboratorio de Ondas</h2><div class="links"><a class="open" href="labs/fis-ondas/index.html">Abrir</a><a href="https://campvs.ai" target="_blank" rel="noopener">Versión 3D en Campvs</a></div></article>
+    <article class="card"><span class="mat">Química</span><h2>Laboratorio de Velocidad de Reacción</h2><div class="links"><a class="open" href="labs/lab-velocidad/index.html">Abrir</a><a href="https://campvs.ai" target="_blank" rel="noopener">Versión 3D en Campvs</a></div></article>
+  </div>
+</main>
+<footer>by <a href="https://campvs.ai" target="_blank" rel="noopener">Campvs</a> / Aprender STEAM · Licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></footer>
+</body>
+</html>

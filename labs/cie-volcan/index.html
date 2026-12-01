@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Partes de un Volcán · Campvs AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Russo+One&family=Poppins:wght@300;400;500;600;700&display=swap');
+  :root{ --celeste:#44BCF9; --fucsia:#E63289; --amarillo:#FFDC00; --navy:#060036; --aqua:#0891B2; --aqua-d:#076d8a;
+    --ink:#0b0a2e; --muted:#5b6472; --line:#e6e8ee; --bg:#f5f7fb; --card:#ffffff; --good:#16a34a;
+    --title:"Russo One",system-ui,sans-serif; --body:"Poppins",system-ui,sans-serif; --shadow:0 8px 28px rgba(6,0,54,.10); }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; height:100%; font-family:var(--body); background:var(--bg); color:var(--ink); overflow:hidden; }
+  #app{ display:flex; flex-direction:column; height:100vh; }
+  header.labtop{ display:flex; align-items:center; gap:12px; padding:10px 16px; background:var(--card); border-bottom:1px solid var(--line); box-shadow:var(--shadow); }
+  .labtop .logo{ height:30px; } .labtop .tt{ display:flex; flex-direction:column; line-height:1.15; }
+  .labtop .ttl{ font-family:var(--title); font-size:13px; color:var(--navy); } .labtop .sub{ font-size:10.5px; color:var(--muted); }
+  .labtop .lang{ margin-left:auto; display:flex; gap:5px; }
+  .labtop .lang button{ border:1px solid var(--line); background:#fff; color:var(--muted); border-radius:8px; padding:5px 10px; font-weight:600; cursor:pointer; font-family:var(--body); }
+  .labtop .lang button.on{ background:var(--aqua); color:#fff; border-color:var(--aqua); }
+  main{ flex:1; display:flex; min-height:0; }
+  #figwrap{ flex:1; min-width:0; position:relative; display:flex; align-items:center; justify-content:center; background:linear-gradient(160deg,#ffffff,#eef4f8); padding:14px; }
+  #fig{ position:relative; width:100%; max-width:680px; }
+  #fig svg{ width:100%; height:auto; display:block; }
+  .mk{ position:absolute; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%; background:var(--aqua); color:#fff; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; cursor:pointer; border:2px solid #fff; box-shadow:0 2px 7px rgba(6,0,54,.22); transition:transform .12s; }
+  .mk.on{ background:var(--amarillo); color:#3a2c00; transform:scale(1.25); } .mk.seen{ outline:2px solid rgba(255,255,255,.5); }
+  aside{ width:320px; border-left:1px solid var(--line); background:var(--card); padding:14px 16px; overflow:auto; }
+  .intro{ font-size:13px; color:var(--muted); line-height:1.5; margin-bottom:12px; }
+  .ptitle{ font-size:10px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); font-weight:700; margin:6px 0 8px; }
+  .plist{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+  .plist button{ cursor:pointer; border:1.5px solid var(--line); background:#f4f7fc; color:#33415c; border-radius:9px; padding:6px 9px; font-size:12px; font-weight:700; display:flex; align-items:center; gap:5px; }
+  .plist button .n{ width:17px; height:17px; border-radius:50%; background:#dde6f2; font-size:10px; display:flex; align-items:center; justify-content:center; }
+  .plist button.on{ background:var(--aqua); color:#fff; border-color:var(--aqua); } .plist button.on .n{ background:#fff; color:var(--aqua); }
+  .expl{ background:#f0fbfe; border:1px solid #cdebf3; border-radius:12px; padding:12px 14px; min-height:90px; }
+  .expl h3{ margin:0 0 6px; font-family:var(--title); font-size:15px; color:var(--navy); } .expl p{ margin:0; font-size:13px; line-height:1.5; }
+  .prog{ font-size:11px; color:var(--muted); font-weight:700; margin-top:10px; text-align:center; }
+  .quiz{ margin-top:14px; } .qq{ font-weight:600; font-size:13px; margin:10px 0 6px; }
+  .opt{ display:block; width:100%; text-align:left; border:1.5px solid var(--line); background:#fff; border-radius:9px; padding:8px 10px; margin-bottom:5px; cursor:pointer; font-size:12.5px; font-family:var(--body); }
+  .opt.ok{ background:#effaf1; border-color:var(--good); color:var(--good); } .opt.no{ background:#fdf0f3; border-color:var(--fucsia); color:var(--fucsia); }
+  @media (max-width:760px){ main{ flex-direction:column; } #figwrap{ min-height:42vh; } aside{ width:100%; border-left:0; border-top:1px solid var(--line); max-height:52vh; } }
+  .pubfoot{ flex:0 0 auto; text-align:center; font-size:11px; padding:4px 12px; background:#fff; border-top:1px solid #e6e8ee; color:#5b6472; font-family:"Poppins",system-ui,sans-serif; }
+  .pubfoot a{ color:#0891B2; text-decoration:none; font-weight:600; } .pubfoot a:hover{ text-decoration:underline; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="labtop">
+    <img class="logo" src="../../assets/logo.png" alt="Campvs AI" onerror="this.style.display='none'"/>
+    <div class="tt"><span class="ttl" id="ttl"></span><span class="sub" id="sub"></span></div>
+    <div class="lang"><button id="bEs" class="on">ES</button><button id="bEn">EN</button></div>
+  </header>
+  <main>
+    <div id="figwrap"><div id="fig"></div></div>
+    <aside>
+      <div class="intro" id="intro"></div>
+      <div class="ptitle" id="lblParts">Partes — toca para explorar</div>
+      <div class="plist" id="plist"></div>
+      <div class="expl" id="expl"><h3 id="eName"></h3><p id="eWhat"></p></div>
+      <div class="prog" id="prog"></div>
+      <div class="quiz" id="quiz"></div>
+    </aside>
+  </main>
+  <footer class="pubfoot" id="pubfoot">by <a href="https://campvs.ai" target="_blank" rel="noopener">Campvs</a> · <a id="pf3d" href="https://campvs.ai" target="_blank" rel="noopener">Versión 3D en Campvs</a></footer>
+  <script>try{ if(new URLSearchParams(location.search).get('lang')==='en') document.getElementById('pf3d').textContent='3D version on Campvs'; }catch(e){}</script>
+</div>
+<script>
+/* ==================== DATOS ==================== */
+var DATA={
+ "id": "cie-volcan",
+ "title": {
+  "es": "Partes de un Volcán",
+  "en": "Parts of a Volcano"
+ },
+ "sub": {
+  "es": "Ciencias · La Tierra",
+  "en": "Science · Earth"
+ },
+ "intro": {
+  "es": "Un <b>volcán</b> es una abertura por donde sale roca derretida (magma). Toca cada parte.",
+  "en": "A <b>volcano</b> is an opening where melted rock (magma) comes out. Tap each part."
+ },
+ "art": "<svg viewBox=\"0 0 400 260\"><rect x=\"0\" y=\"200\" width=\"400\" height=\"60\" fill=\"#7a5a3a\"/><path d=\"M60 200 L175 60 L225 60 L340 200 Z\" fill=\"#8a6a48\" stroke=\"#5a4028\" stroke-width=\"3\"/><path d=\"M175 60 L200 90 L225 60 Z\" fill=\"#3a2a1a\"/><path d=\"M188 60 q12 -30 24 0\" fill=\"#ff7b3d\"/><path d=\"M195 64 q-30 50 -60 90 M205 64 q30 50 55 80\" stroke=\"#e0552f\" stroke-width=\"6\" fill=\"none\"/><ellipse cx=\"200\" cy=\"225\" rx=\"44\" ry=\"20\" fill=\"#ff5a3d\"/><rect x=\"192\" y=\"90\" width=\"16\" height=\"115\" fill=\"#e0552f\"/><circle cx=\"170\" cy=\"40\" r=\"6\" fill=\"#9aa3b2\"/><circle cx=\"190\" cy=\"30\" r=\"7\" fill=\"#9aa3b2\"/><circle cx=\"215\" cy=\"38\" r=\"6\" fill=\"#9aa3b2\"/></svg>",
+ "parts": [
+  {
+   "x": 48,
+   "y": 12,
+   "name": {
+    "es": "Ceniza y gases",
+    "en": "Ash & gases"
+   },
+   "what": {
+    "es": "Cuando hace erupción, salen ceniza, humo y gases que suben muy alto.",
+    "en": "In an eruption, ash, smoke and gases shoot high into the sky."
+   }
+  },
+  {
+   "x": 50,
+   "y": 24,
+   "name": {
+    "es": "Cráter",
+    "en": "Crater"
+   },
+   "what": {
+    "es": "La abertura en la cima por donde salen la lava y los gases.",
+    "en": "The opening at the top where lava and gases come out."
+   }
+  },
+  {
+   "x": 36,
+   "y": 55,
+   "name": {
+    "es": "Lava",
+    "en": "Lava"
+   },
+   "what": {
+    "es": "El magma que ya salió a la superficie; baja caliente por la ladera.",
+    "en": "Magma that has reached the surface; it flows hot down the slope."
+   }
+  },
+  {
+   "x": 50,
+   "y": 55,
+   "name": {
+    "es": "Chimenea",
+    "en": "Conduit"
+   },
+   "what": {
+    "es": "El tubo por donde sube el magma desde lo profundo hasta el cráter.",
+    "en": "The pipe the magma rises through, from deep down to the crater."
+   }
+  },
+  {
+   "x": 50,
+   "y": 87,
+   "name": {
+    "es": "Cámara magmática",
+    "en": "Magma chamber"
+   },
+   "what": {
+    "es": "El gran depósito de roca derretida bajo el volcán.",
+    "en": "The big pool of melted rock beneath the volcano."
+   }
+  }
+ ],
+ "quiz": [
+  {
+   "q": {
+    "es": "¿Cómo se llama la abertura en la cima?",
+    "en": "What is the opening at the top called?"
+   },
+   "o": [
+    {
+     "es": "El cráter",
+     "en": "The crater"
+    },
+    {
+     "es": "La cámara",
+     "en": "The chamber"
+    },
+    {
+     "es": "La lava",
+     "en": "The lava"
+    }
+   ],
+   "a": 0
+  },
+  {
+   "q": {
+    "es": "¿Qué es la lava?",
+    "en": "What is lava?"
+   },
+   "o": [
+    {
+     "es": "Agua caliente",
+     "en": "Hot water"
+    },
+    {
+     "es": "Magma que salió a la superficie",
+     "en": "Magma that reached the surface"
+    },
+    {
+     "es": "Ceniza",
+     "en": "Ash"
+    }
+   ],
+   "a": 1
+  },
+  {
+   "q": {
+    "es": "¿Dónde se acumula el magma?",
+    "en": "Where does magma collect?"
+   },
+   "o": [
+    {
+     "es": "En el cráter",
+     "en": "In the crater"
+    },
+    {
+     "es": "En la cámara magmática",
+     "en": "In the magma chamber"
+    },
+    {
+     "es": "En la ceniza",
+     "en": "In the ash"
+    }
+   ],
+   "a": 1
+  }
+ ]
+};
+/* ==================== MOTOR ==================== */
+var Q=new URLSearchParams(location.search); var lang=Q.get('lang')==='en'?'en':'es';
+var accent=Q.get('color'); if(accent) document.documentElement.style.setProperty('--aqua','#'+accent.replace(/^#/,''));
+function report(kind,data){ /* sin telemetria: no se envia nada fuera de la pagina */ }
+function L(o){ return o?(o[lang]||o.es):''; } function el(id){ return document.getElementById(id); }
+var sel=-1, seen={}, quizDone=false, reported=false;
+var UI={ parts:{es:'Partes — toca para explorar',en:'Parts — tap to explore'}, prog:{es:'Explorado',en:'Explored'}, quizT:{es:'¿Qué aprendiste?',en:'What did you learn?'} };
+function renderFig(){ var f=el('fig'); f.innerHTML=DATA.art; DATA.parts.forEach(function(p,i){ var m=document.createElement('div'); m.className='mk'; m.style.left=p.x+'%'; m.style.top=p.y+'%'; m.textContent=(i+1); m.onclick=function(){ pick(i); }; m.id='mk'+i; f.appendChild(m); }); }
+function renderParts(){ el('plist').innerHTML=DATA.parts.map(function(p,i){ return '<button data-i="'+i+'"><span class="n">'+(i+1)+'</span>'+L(p.name)+'</button>'; }).join('');
+  el('plist').querySelectorAll('button').forEach(function(b){ b.onclick=function(){ pick(parseInt(b.dataset.i,10)); }; }); }
+function pick(i){ sel=i; seen[i]=1; var p=DATA.parts[i]; el('eName').textContent=L(p.name); el('eWhat').textContent=L(p.what);
+  DATA.parts.forEach(function(_,j){ var mk=el('mk'+j); if(mk){ mk.classList.toggle('on',j===i); if(seen[j]) mk.classList.add('seen'); } });
+  el('plist').querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',parseInt(b.dataset.i,10)===i); });
+  var n=Object.keys(seen).length; el('prog').textContent=L(UI.prog)+': '+n+'/'+DATA.parts.length;
+  report('learn',{part:i}); if(n>=DATA.parts.length && !reported){ reported=true; report('done',{explored:n}); }
+}
+function renderQuiz(){ var h='<div class="ptitle">'+L(UI.quizT)+'</div>'; DATA.quiz.forEach(function(q,qi){ h+='<div class="qq">'+(qi+1)+'. '+L(q.q)+'</div>'; q.o.forEach(function(o,oi){ h+='<button class="opt" data-q="'+qi+'" data-o="'+oi+'">'+L(o)+'</button>'; }); }); el('quiz').innerHTML=h;
+  el('quiz').querySelectorAll('.opt').forEach(function(b){ b.onclick=function(){ var qi=+b.dataset.q, oi=+b.dataset.o; var q=DATA.quiz[qi]; var box=b.parentNode; if(box._done) return; box._done=1;
+    el('quiz').querySelectorAll('.opt[data-q="'+qi+'"]').forEach(function(x){ if(+x.dataset.o===q.a) x.classList.add('ok'); }); if(oi!==q.a) b.classList.add('no'); report('save',{quiz:qi,ok:oi===q.a}); }; }); }
+function setLang(l){ lang=l; el('bEs').classList.toggle('on',l==='es'); el('bEn').classList.toggle('on',l==='en');
+  el('ttl').textContent=L(DATA.title); el('sub').textContent=L(DATA.sub); el('intro').innerHTML=L(DATA.intro); el('lblParts').textContent=L(UI.parts);
+  renderParts(); renderQuiz(); if(sel>=0) pick(sel); else { el('eName').textContent=L(DATA.parts[0].name)?'':''; el('prog').textContent=L(UI.prog)+': 0/'+DATA.parts.length; } }
+el('bEs').onclick=function(){ setLang('es'); }; el('bEn').onclick=function(){ setLang('en'); };
+renderFig(); setLang(lang);
+</script>
+</body>
+</html>

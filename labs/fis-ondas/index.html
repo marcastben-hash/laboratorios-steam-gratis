@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Laboratorio de Ondas · Campvs AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  /* Diseño OFICIAL de los Laboratorios (lab-ui.css): fondo blanco, acento AQUA, marca celeste/fucsia/amarillo. */
+  @import url('https://fonts.googleapis.com/css2?family=Russo+One&family=Poppins:wght@300;400;500;600;700&display=swap');
+  :root{
+    --celeste:#44BCF9; --fucsia:#E63289; --amarillo:#FFDC00; --navy:#060036; --aqua:#0891B2; --aqua-d:#076d8a;
+    --ink:#0b0a2e; --muted:#5b6472; --line:#e6e8ee; --bg:#f5f7fb; --card:#ffffff;
+    --title:"Russo One",system-ui,sans-serif; --body:"Poppins",system-ui,sans-serif;
+    --shadow:0 8px 28px rgba(6,0,54,.10);
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; height:100%; font-family:var(--body); background:var(--bg); color:var(--ink); overflow:hidden; }
+  #app{ display:flex; flex-direction:column; height:100vh; }
+  header.labtop{ display:flex; align-items:center; gap:12px; padding:10px 16px; background:var(--card); border-bottom:1px solid var(--line); box-shadow:var(--shadow); z-index:6; }
+  .labtop .logo{ height:30px; width:auto; }
+  .labtop .tt{ display:flex; flex-direction:column; line-height:1.15; min-width:0; }
+  .labtop .ttl{ font-family:var(--title); font-size:13px; color:var(--navy); letter-spacing:.01em; }
+  .labtop .sub{ font-size:10.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:40vw; }
+  .labtop .chip{ font-size:10px; font-weight:700; color:#fff; background:var(--aqua); border-radius:99px; padding:2px 8px; }
+  .labtop .lang{ margin-left:auto; display:flex; gap:5px; }
+  .labtop .lang button{ border:1px solid var(--line); background:#fff; color:var(--muted); border-radius:8px; padding:5px 10px; font-weight:600; cursor:pointer; }
+  .labtop .lang button.on{ background:var(--aqua); color:#fff; border-color:var(--aqua); }
+  .goalbar{ display:flex; align-items:center; gap:10px; padding:7px 16px; background:#fff; border-bottom:1px solid var(--line); font-size:12px; }
+  .goalbar .badge{ font-size:10px; font-weight:700; color:#fff; background:var(--aqua); border-radius:99px; padding:2px 9px; }
+  .goalbar #goalText{ color:var(--ink); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .goalbar .ok{ margin-left:auto; color:var(--muted); font-weight:700; white-space:nowrap; }
+  main.labmain{ flex:1; display:flex; min-height:0; }
+  #stage{ flex:1; min-width:0; position:relative; background:radial-gradient(120% 90% at 50% 0%, #ffffff 0%, #eef2f8 45%, #dde6f0 100%); }
+  #cv{ width:100%; height:100%; display:block; touch-action:none; }
+  .hint3d{ position:absolute; top:10px; left:12px; font-size:11px; color:var(--muted); background:rgba(255,255,255,.78); border:1px solid var(--line); border-radius:7px; padding:4px 9px; max-width:60%; }
+  #err{ display:none; position:absolute; inset:0; align-items:center; justify-content:center; text-align:center; color:var(--fucsia); padding:24px; font-size:14px; }
+  aside.labpanel{ width:340px; border-left:1px solid var(--line); background:var(--card); padding:14px 16px; overflow:auto; }
+  .psec{ margin-bottom:15px; }
+  .ptitle{ font-size:10px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); font-weight:700; margin-bottom:7px; }
+  .slider{ margin:9px 0; }
+  .slider .row{ display:flex; justify-content:space-between; align-items:baseline; font-size:11px; margin-bottom:3px; }
+  .slider .row .nm{ font-weight:600; color:var(--ink); }
+  .slider .row .vv{ font-weight:700; color:var(--aqua-d); font-variant-numeric:tabular-nums; }
+  .slider input[type=range]{ width:100%; accent-color:var(--aqua); }
+  .readouts{ display:flex; gap:6px; }
+  .ro{ flex:1; border:1px solid var(--line); background:#fbfdff; border-radius:10px; padding:7px 6px; text-align:center; }
+  .ro .rl{ font-size:8.5px; text-transform:uppercase; letter-spacing:.4px; color:var(--muted); font-weight:700; }
+  .ro .rv{ font-size:14px; font-weight:700; color:var(--navy); font-variant-numeric:tabular-nums; line-height:1.25; }
+  .ro .ru{ font-size:8.5px; color:var(--muted); }
+  .veq{ margin-top:8px; background:#f3fbfd; border:1px solid #d4eef4; border-left:3px solid var(--aqua); border-radius:10px; padding:8px 10px; font-size:12px; color:var(--aqua-d); font-weight:700; text-align:center; font-variant-numeric:tabular-nums; }
+  .toolrow{ display:flex; gap:6px; margin-top:4px; }
+  .toolrow button{ flex:1; padding:8px 6px; border:1px solid var(--line); border-radius:9px; background:#fff; color:var(--ink); font-weight:600; font-size:11px; cursor:pointer; transition:background .12s, border-color .12s; }
+  .toolrow button:active{ background:#eef6f9; } .toolrow button.on{ background:var(--amarillo); color:#3a2c00; border-color:var(--amarillo); }
+  .hinttext{ font-size:11px; color:var(--muted); line-height:1.4; margin-top:8px; min-height:16px; }
+  /* desafío */
+  #challenge{ display:none; background:#fffdf3; border:1px solid #f1e6b6; border-radius:12px; padding:12px; }
+  #challenge.show{ display:block; }
+  #challenge .ct{ font-weight:700; font-size:12px; margin-bottom:8px; }
+  .levrow{ display:flex; gap:6px; margin-bottom:9px; }
+  .levrow button{ flex:1; padding:7px 4px; border:1px solid var(--line); border-radius:9px; background:#fff; color:var(--ink); font-weight:700; font-size:11px; cursor:pointer; }
+  .levrow button.on{ background:var(--aqua); color:#fff; border-color:var(--aqua); }
+  #chTask{ font-size:11.5px; color:var(--ink); line-height:1.45; margin-bottom:8px; }
+  #chVerdict{ margin-top:9px; font-size:13px; font-weight:700; display:none; }
+  #chVerdict.good{ color:#16a34a; display:block; } #chVerdict.mid{ color:#c98a00; display:block; } #chVerdict.bad{ color:var(--fucsia); display:block; }
+  .stars{ letter-spacing:2px; font-size:15px; }
+  /* ficha */
+  #card{ display:none; } #card.show{ display:block; }
+  #cName{ font-size:13px; font-weight:700; color:var(--navy); line-height:1.3; margin-bottom:6px; }
+  .field{ margin:8px 0; } .field .lbl{ font-size:9.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); font-weight:700; margin-bottom:2px; }
+  .field .val{ font-size:12px; line-height:1.5; color:var(--ink); }
+  .q{ background:#f3fbfd; border:1px solid #d4eef4; border-left:3px solid var(--aqua); border-radius:10px; padding:9px 11px; margin-top:10px; }
+  .q .lbl{ color:var(--aqua-d); }
+  /* leyenda (footer) */
+  #legend{ flex:none; display:flex; gap:18px; padding:8px 14px; background:#fff; border-top:1px solid var(--line); overflow-x:auto; align-items:center; font-size:10.5px; color:var(--muted); }
+  .leg{ flex:none; display:flex; align-items:center; gap:6px; }
+  .leg .sw{ width:22px; height:5px; border-radius:99px; }
+  @media(max-width:760px){
+    main.labmain{ flex-direction:column; } aside.labpanel{ width:100%; height:54%; border-left:0; border-top:1px solid var(--line); } #stage{ height:46%; }
+    .labtop .sub{ display:none; } .labtop .chip{ display:none; } #legend{ display:none; }
+  }
+  .pubfoot{ flex:0 0 auto; text-align:center; font-size:11px; padding:4px 12px; background:#fff; border-top:1px solid #e6e8ee; color:#5b6472; font-family:"Poppins",system-ui,sans-serif; }
+  .pubfoot a{ color:#0891B2; text-decoration:none; font-weight:600; } .pubfoot a:hover{ text-decoration:underline; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="labtop">
+    <img class="logo" src="../../assets/logo.png" alt="Campvs AI" onerror="this.style.display='none'"/>
+    <div class="tt">
+      <span class="ttl" data-i18n="brand">Laboratorio de Ondas</span>
+      <span class="sub" data-i18n="subt">Física · ondas mecánicas, v = f·λ, interferencia y ondas estacionarias</span>
+    </div>
+    <span class="chip" data-i18n="chip">Física</span>
+    <div class="lang"><button data-l="es">ES</button><button data-l="en">EN</button></div>
+  </header>
+  <div class="goalbar">
+    <span class="badge" data-i18n="goalBadge">Explora</span>
+    <span id="goalText" data-i18n="goalText">Mueve A, f y λ. Observa cómo viaja la onda y cómo cambia v = f·λ.</span>
+    <span class="ok" id="okMark"></span>
+  </div>
+  <main class="labmain">
+    <section id="stage">
+      <canvas id="cv"></canvas>
+      <div class="hint3d" id="statusTag" data-i18n="tagFree">Onda viajera en una cuerda</div>
+      <div id="err"></div>
+    </section>
+    <aside class="labpanel">
+      <div class="psec">
+        <div class="ptitle" data-i18n="ctrlT">Controles de la onda</div>
+        <div class="slider">
+          <div class="row"><span class="nm" data-i18n="ampN">Amplitud A</span><span class="vv"><span id="ampV">40</span> px</span></div>
+          <input type="range" id="amp" min="8" max="70" step="1" value="40" />
+        </div>
+        <div class="slider">
+          <div class="row"><span class="nm" data-i18n="freqN">Frecuencia f</span><span class="vv"><span id="freqV">1.0</span> Hz</span></div>
+          <input type="range" id="freq" min="0.2" max="3" step="0.1" value="1" />
+        </div>
+        <div class="slider">
+          <div class="row"><span class="nm" data-i18n="lamN">Longitud de onda λ</span><span class="vv"><span id="lamV">2.0</span> m</span></div>
+          <input type="range" id="lam" min="0.5" max="4" step="0.1" value="2" />
+        </div>
+      </div>
+      <div class="psec">
+        <div class="ptitle" data-i18n="readT">Lecturas en vivo</div>
+        <div class="readouts">
+          <div class="ro"><div class="rl" data-i18n="rPer">Periodo T</div><div class="rv" id="roT">1.00</div><div class="ru">s</div></div>
+          <div class="ro"><div class="rl" data-i18n="rLam">λ</div><div class="rv" id="roL">2.00</div><div class="ru">m</div></div>
+          <div class="ro"><div class="rl" data-i18n="rSpd">Rapidez v</div><div class="rv" id="roV">2.00</div><div class="ru">m/s</div></div>
+        </div>
+        <div class="veq" id="veq">v = f · λ = 1.0 × 2.00 = 2.00 m/s</div>
+      </div>
+      <div class="psec">
+        <div class="ptitle" data-i18n="modeT">Segunda onda</div>
+        <div class="toolrow">
+          <button id="twoBtn">⇄ <span data-i18n="twoWave">Onda opuesta</span></button>
+          <button id="challengeBtn">🎯 <span data-i18n="challenge">Retos</span></button>
+        </div>
+        <div id="subHint" class="hinttext" data-i18n="hintFree">Activa la onda opuesta para ver la interferencia y la suma.</div>
+      </div>
+
+      <div id="challenge" class="psec">
+        <div class="ct" data-i18n="chT">Retos</div>
+        <div class="levrow">
+          <button data-lev="1" class="on">1</button><button data-lev="2">2</button><button data-lev="3">3</button>
+        </div>
+        <div id="chTask">—</div>
+        <button id="checkBtn" style="width:100%;padding:9px;border:0;border-radius:10px;background:var(--amarillo);color:#3a2c00;font-weight:700;font-size:12.5px;cursor:pointer;" data-i18n="check">Comprobar</button>
+        <div id="chVerdict"></div>
+      </div>
+
+      <div id="card" class="psec">
+        <div id="cName" data-i18n="cardName">La ciencia de las ondas</div>
+        <div class="field"><div class="lbl" data-i18n="f1">Amplitud, frecuencia y longitud de onda</div><div class="val" data-i18n="f1v">—</div></div>
+        <div class="field"><div class="lbl" data-i18n="f2">La ecuación v = f·λ</div><div class="val" data-i18n="f2v">—</div></div>
+        <div class="field"><div class="lbl" data-i18n="f3">Superposición e interferencia</div><div class="val" data-i18n="f3v">—</div></div>
+        <div class="field"><div class="lbl" data-i18n="f4">Ondas estacionarias</div><div class="val" data-i18n="f4v">—</div></div>
+        <div class="q"><div class="lbl" data-i18n="fQ">Pregunta guía</div><div class="val" data-i18n="fQv">—</div></div>
+      </div>
+    </aside>
+  </main>
+  <div id="legend"></div>
+  <footer class="pubfoot" id="pubfoot">by <a href="https://campvs.ai" target="_blank" rel="noopener">Campvs</a> · <a id="pf3d" href="https://campvs.ai" target="_blank" rel="noopener">Versión 3D en Campvs</a></footer>
+  <script>try{ if(new URLSearchParams(location.search).get('lang')==='en') document.getElementById('pf3d').textContent='3D version on Campvs'; }catch(e){}</script>
+</div>
+<script>
+/* ====================== i18n + parámetros ====================== */
+var I18N = {
+  es:{ brand:'Laboratorio de Ondas', subt:'Física · ondas mecánicas, v = f·λ, interferencia y ondas estacionarias', chip:'Física',
+       goalBadge:'Explora', goalText:'Mueve A, f y λ. Observa cómo viaja la onda y cómo cambia v = f·λ.',
+       ctrlT:'Controles de la onda', readT:'Lecturas en vivo', modeT:'Segunda onda',
+       ampN:'Amplitud A', freqN:'Frecuencia f', lamN:'Longitud de onda λ',
+       rPer:'Periodo T', rLam:'λ', rSpd:'Rapidez v',
+       twoWave:'Onda opuesta', challenge:'Retos', check:'Comprobar',
+       tagFree:'Onda viajera en una cuerda', tagTwo:'Interferencia: onda 1 + onda 2 = suma',
+       tagStand:'¡Onda estacionaria! Nodos y antinodos fijos',
+       hintFree:'Activa la onda opuesta para ver la interferencia y la suma.',
+       hintTwo:'Cuando ambas ondas tienen igual f y λ, la suma se queda quieta: onda estacionaria.',
+       chT:'Retos', cardName:'La ciencia de las ondas',
+       lev1Task:'Ajusta f y λ para que la rapidez sea v ≈ 3,0 m/s (recuerda v = f·λ).',
+       lev2Task:'Activa la onda opuesta y crea una onda estacionaria con exactamente 3 nodos visibles.',
+       lev3Task:'Con la onda opuesta activa, logra interferencia destructiva total en este instante (la suma casi plana).',
+       chWin:'¡Logrado! ', chMid:'Muy cerca, ajusta un poco. ', chBad:'Aún no. ',
+       lev1Now:'Ahora v = ', lev2Now:'Nodos visibles ahora: ', lev3Now:'Amplitud de la suma ahora: ',
+       nodes:'nodos', anti:'antinodos', sumW:'suma', w1:'onda 1', w2:'onda 2',
+       node:'nodo', antinode:'antinodo', crest:'cresta', lambdaMark:'λ',
+       f1:'Amplitud, frecuencia y longitud de onda',
+       f1v:'La amplitud A es la altura máxima de la onda (su energía). La frecuencia f es cuántos ciclos pasan por segundo (en hertz, Hz). La longitud de onda λ es la distancia entre dos crestas seguidas. El periodo T = 1/f es lo que tarda un ciclo.',
+       f2:'La ecuación v = f·λ',
+       f2v:'La rapidez de una onda es v = f·λ. Si subes la frecuencia o la longitud de onda, la onda viaja más rápido. En una misma cuerda v es fija, así que f y λ son inversamente proporcionales: más f significa menos λ.',
+       f3:'Superposición e interferencia',
+       f3v:'Cuando dos ondas coinciden, sus desplazamientos se suman (principio de superposición). Si las crestas coinciden, la suma crece: interferencia constructiva. Si una cresta cae sobre un valle, se cancelan: interferencia destructiva.',
+       f4:'Ondas estacionarias',
+       f4v:'Dos ondas iguales que viajan en sentidos opuestos forman una onda estacionaria: parece no avanzar. Tiene puntos fijos que nunca se mueven (nodos) y puntos que oscilan al máximo (antinodos). Así vibran las cuerdas de una guitarra.',
+       fQ:'Pregunta guía',
+       fQv:'Si en una cuerda v no cambia, ¿qué le pasa a λ cuando subes la frecuencia? ¿Por qué una nota más aguda tiene menor longitud de onda?' },
+  en:{ brand:'Waves Lab', subt:'Physics · mechanical waves, v = f·λ, interference and standing waves', chip:'Physics',
+       goalBadge:'Explore', goalText:'Move A, f and λ. Watch the wave travel and how v = f·λ changes.',
+       ctrlT:'Wave controls', readT:'Live readouts', modeT:'Second wave',
+       ampN:'Amplitude A', freqN:'Frequency f', lamN:'Wavelength λ',
+       rPer:'Period T', rLam:'λ', rSpd:'Speed v',
+       twoWave:'Opposite wave', challenge:'Challenges', check:'Check',
+       tagFree:'Traveling wave on a string', tagTwo:'Interference: wave 1 + wave 2 = sum',
+       tagStand:'Standing wave! Fixed nodes and antinodes',
+       hintFree:'Turn on the opposite wave to see interference and the sum.',
+       hintTwo:'When both waves share f and λ, the sum stands still: a standing wave.',
+       chT:'Challenges', cardName:'The science of waves',
+       lev1Task:'Tune f and λ so the speed is v ≈ 3.0 m/s (remember v = f·λ).',
+       lev2Task:'Turn on the opposite wave and make a standing wave with exactly 3 visible nodes.',
+       lev3Task:'With the opposite wave on, reach total destructive interference at this instant (the sum nearly flat).',
+       chWin:'Done! ', chMid:'Very close, tweak a little. ', chBad:'Not yet. ',
+       lev1Now:'Now v = ', lev2Now:'Visible nodes now: ', lev3Now:'Sum amplitude now: ',
+       nodes:'nodes', anti:'antinodes', sumW:'sum', w1:'wave 1', w2:'wave 2',
+       node:'node', antinode:'antinode', crest:'crest', lambdaMark:'λ',
+       f1:'Amplitude, frequency and wavelength',
+       f1v:'Amplitude A is the wave’s peak height (its energy). Frequency f is how many cycles pass per second (in hertz, Hz). Wavelength λ is the distance between two consecutive crests. The period T = 1/f is the time for one cycle.',
+       f2:'The equation v = f·λ',
+       f2v:'A wave’s speed is v = f·λ. Raising frequency or wavelength makes the wave travel faster. On one string v is fixed, so f and λ are inversely proportional: more f means less λ.',
+       f3:'Superposition and interference',
+       f3v:'When two waves overlap, their displacements add (the superposition principle). If crests line up, the sum grows: constructive interference. If a crest meets a trough, they cancel: destructive interference.',
+       f4:'Standing waves',
+       f4v:'Two identical waves traveling in opposite directions form a standing wave: it seems not to move. It has fixed points that never move (nodes) and points that oscillate fully (antinodes). This is how guitar strings vibrate.',
+       fQ:'Guiding question',
+       fQv:'If v stays the same on a string, what happens to λ as you raise the frequency? Why does a higher note have a shorter wavelength?' }
+};
+var Q = new URLSearchParams(location.search);
+var lang = (Q.get('lang') === 'en') ? 'en' : 'es';
+var ACCENT = Q.get('color') || Q.get('accent') || null;
+if (ACCENT){ if (ACCENT[0] !== '#' && /^[0-9a-fA-F]{6}$/.test(ACCENT)) ACCENT = '#' + ACCENT; document.documentElement.style.setProperty('--aqua', ACCENT); }
+document.documentElement.lang = lang;
+function T(k){ return (I18N[lang] && I18N[lang][k]) || k; }
+function L(o){ return (o && (o[lang]!=null ? o[lang] : o.es)) || ''; }
+document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = T(el.getAttribute('data-i18n')); });
+document.querySelectorAll('.lang button').forEach(function(b){
+  if (b.getAttribute('data-l')===lang) b.classList.add('on');
+  b.onclick = function(){ if (b.getAttribute('data-l')===lang) return; Q.set('lang', b.getAttribute('data-l')); location.search = Q.toString(); };
+});
+function report(event, detail){ /* sin telemetria: no se envia nada fuera de la pagina */ }
+function fail(msg){ var e=document.getElementById('err'); e.style.display='flex'; e.textContent = msg || (lang==='en'?'Could not load.':'No se pudo cargar.'); }
+
+/* ====================== Estado físico ====================== */
+// Parámetros físicos del estudiante (unidades "didácticas"):
+//   A en píxeles de amplitud visual, f en Hz, lambda en metros.
+//   Escala espacial: PXPM píxeles = 1 metro en el eje x.
+var PXPM = 110;          // px por metro
+var state = { A:40, f:1.0, lambda:2.0, two:false };
+var t = 0;               // tiempo de simulación (s), avanza con timestep fijo
+var twoBtn = document.getElementById('twoBtn');
+
+// derivados
+function omega(){ return 2*Math.PI*state.f; }
+function kWave(){ return 2*Math.PI/state.lambda; }      // rad por metro
+function speed(){ return state.f * state.lambda; }       // m/s
+function period(){ return 1/state.f; }
+
+/* ====================== Sliders ====================== */
+function bindSlider(id, valId, key, fmt){
+  var el=document.getElementById(id), out=document.getElementById(valId);
+  function upd(){ state[key]=parseFloat(el.value); out.textContent=fmt(state[key]); refreshReadouts(); }
+  el.addEventListener('input', upd); el.addEventListener('change', upd);
+  upd();
+}
+bindSlider('amp','ampV','A', function(v){ return Math.round(v); });
+bindSlider('freq','freqV','f', function(v){ return v.toFixed(1); });
+bindSlider('lam','lamV','lambda', function(v){ return v.toFixed(1); });
+
+function refreshReadouts(){
+  document.getElementById('roT').textContent = period().toFixed(2);
+  document.getElementById('roL').textContent = state.lambda.toFixed(2);
+  document.getElementById('roV').textContent = speed().toFixed(2);
+  document.getElementById('veq').textContent =
+    'v = f · λ = ' + state.f.toFixed(1) + ' × ' + state.lambda.toFixed(2) + ' = ' + speed().toFixed(2) + ' m/s';
+}
+
+/* ====================== Toggles ====================== */
+twoBtn.onclick = function(){
+  state.two = !state.two; this.classList.toggle('on', state.two);
+  setTag(state.two ? T('tagTwo') : T('tagFree'));
+  document.getElementById('subHint').textContent = state.two ? T('hintTwo') : T('hintFree');
+};
+document.getElementById('challengeBtn').onclick = function(){
+  var ch=document.getElementById('challenge'); var card=document.getElementById('card');
+  var show=!ch.classList.contains('show'); ch.classList.toggle('show', show);
+  this.classList.toggle('on', show);
+  card.classList.toggle('show', show);           // muestra la ficha científica junto a los retos
+  if (show) setLevel(curLev);
+};
+
+/* ====================== Retos ====================== */
+var curLev=1, lastVerdictLev={};
+var levBtns=document.querySelectorAll('.levrow button');
+levBtns.forEach(function(b){ b.onclick=function(){ setLevel(parseInt(b.dataset.lev,10)); }; });
+function setLevel(n){
+  curLev=n;
+  levBtns.forEach(function(b){ b.classList.toggle('on', parseInt(b.dataset.lev,10)===n); });
+  document.getElementById('chTask').textContent = T('lev'+n+'Task');
+  var v=document.getElementById('chVerdict'); v.className=''; v.textContent='';
+}
+document.getElementById('checkBtn').onclick = function(){ checkChallenge(); };
+
+// cuenta nodos visibles de la onda estacionaria dentro del ancho dibujado
+function standingNodeCount(){
+  // nodos donde sin(kx)=0 dentro de [x0,x1] del lienzo
+  var span = (W>0? W : 800) / PXPM;             // metros que caben en pantalla
+  var k = kWave();
+  // x desde 0; nodos en x = n*pi/k = n*lambda/2
+  var half = state.lambda/2;
+  if (half<=0) return 0;
+  return Math.floor(span/half) + 1;             // incluye el del borde izquierdo
+}
+function checkChallenge(){
+  var v=document.getElementById('chVerdict');
+  var ok=false, msg='';
+  if (curLev===1){
+    var sp=speed(), d=Math.abs(sp-3.0);
+    msg = T('lev1Now') + sp.toFixed(2) + ' m/s.';
+    if (d<=0.15){ ok=true; v.className='good'; } else if (d<=0.5){ v.className='mid'; } else { v.className='bad'; }
+    v.textContent = (ok?T('chWin'):(d<=0.5?T('chMid'):T('chBad'))) + msg;
+  } else if (curLev===2){
+    if (!state.two){ v.className='bad'; v.textContent=T('chBad')+T('hintTwo'); return; }
+    var n=standingNodeCount();
+    msg = T('lev2Now') + n + '.';
+    if (n===3){ ok=true; v.className='good'; } else if (Math.abs(n-3)===1){ v.className='mid'; } else { v.className='bad'; }
+    v.textContent = (ok?T('chWin'):(Math.abs(n-3)===1?T('chMid'):T('chBad'))) + msg;
+  } else {
+    if (!state.two){ v.className='bad'; v.textContent=T('chBad')+T('hintTwo'); return; }
+    // amplitud máxima de la suma en este instante (sobre la pantalla)
+    var amp=currentSumAmplitude();
+    var frac=amp/(2*state.A+1e-6);
+    msg = T('lev3Now') + Math.round(frac*100) + '%.';
+    if (frac<=0.10){ ok=true; v.className='good'; } else if (frac<=0.25){ v.className='mid'; } else { v.className='bad'; }
+    v.textContent = (ok?T('chWin'):(frac<=0.25?T('chMid'):T('chBad'))) + msg;
+  }
+  if (ok && !lastVerdictLev[curLev]){
+    lastVerdictLev[curLev]=true; updateScore();
+    report('done', { level:curLev, A:state.A, f:+state.f.toFixed(2), lambda:+state.lambda.toFixed(2), v:+speed().toFixed(2) });
+  }
+}
+function updateScore(){
+  var s = (lastVerdictLev[1]?'★':'☆')+(lastVerdictLev[2]?'★':'☆')+(lastVerdictLev[3]?'★':'☆');
+  document.getElementById('okMark').innerHTML = '<span class="stars">'+s+'</span>';
+}
+
+/* ====================== Canvas ====================== */
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d'), W=0,H=0,DPR=1;
+function resize(){ var st=document.getElementById('stage'); DPR=Math.min(window.devicePixelRatio||1,2); W=st.clientWidth; H=st.clientHeight; cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
+window.addEventListener('resize', resize);
+
+// y de la onda 1 (viaja a la derecha): A sin(kx - wt)
+function y1(xm){ return state.A * Math.sin(kWave()*xm - omega()*t); }
+// onda 2 (viaja a la izquierda): A sin(kx + wt)
+function y2(xm){ return state.A * Math.sin(kWave()*xm + omega()*t); }
+
+// pico de |y1+y2| muestreado en pantalla, instante actual
+function currentSumAmplitude(){
+  var max=0; var stepM = 1/PXPM * 4;
+  var span=(W>0?W:800)/PXPM;
+  for (var xm=0; xm<=span; xm+=stepM){ var s=Math.abs(y1(xm)+y2(xm)); if (s>max) max=s; }
+  return max;
+}
+
+function drawAxis(yc){
+  ctx.strokeStyle='rgba(11,10,46,.14)'; ctx.lineWidth=1; ctx.setLineDash([4,5]);
+  ctx.beginPath(); ctx.moveTo(0,yc); ctx.lineTo(W,yc); ctx.stroke(); ctx.setLineDash([]);
+}
+function plot(fn, yc, color, width, alpha){
+  ctx.save(); ctx.globalAlpha=(alpha==null?1:alpha);
+  ctx.strokeStyle=color; ctx.lineWidth=width; ctx.lineJoin='round'; ctx.beginPath();
+  for (var px=0; px<=W; px+=2){ var xm=px/PXPM; var y=yc - fn(xm); if (px===0) ctx.moveTo(px,y); else ctx.lineTo(px,y); }
+  ctx.stroke(); ctx.restore();
+}
+function dot(x,y,c,r){ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(x,y,r||4,0,6.28); ctx.fill(); }
+function label(x,y,txt,c){ ctx.font='700 10.5px Poppins,system-ui'; ctx.textAlign='center'; ctx.fillStyle=c; ctx.fillText(txt,x,y); }
+
+function aqua(){ return getComputedStyle(document.documentElement).getPropertyValue('--aqua').trim()||'#0891B2'; }
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  if (!state.two){
+    var yc=H*0.5;
+    drawAxis(yc);
+    // onda viajera
+    plot(y1, yc, aqua(), 3.2, 1);
+    markWavelength(yc);
+    markCrest(yc);
+  } else {
+    // tres carriles: onda 1, onda 2, suma
+    var y_a=H*0.22, y_b=H*0.46, y_s=H*0.76;
+    drawAxis(y_a); drawAxis(y_b); drawAxis(y_s);
+    plot(y1, y_a, '#44BCF9', 2.4, .95);
+    plot(y2, y_b, '#E63289', 2.4, .95);
+    plot(function(xm){ return y1(xm)+y2(xm); }, y_s, aqua(), 3.4, 1);
+    label(36, y_a-Math.min(state.A,H*0.13)-6, T('w1'), '#2b7fb0');
+    label(36, y_b-Math.min(state.A,H*0.13)-6, T('w2'), '#b41f63');
+    markNodesAntinodes(y_s);
+  }
+}
+
+// marca la longitud de onda entre dos crestas de la onda 1
+function markWavelength(yc){
+  var lamPx = state.lambda*PXPM;
+  // posición de fase de una cresta: kx - wt = pi/2  → x = (pi/2 + wt)/k
+  var k=kWave(); var w=omega();
+  var xc = (Math.PI/2 + w*t)/k;            // metros, primera cresta >=? buscamos una visible
+  // llevar a rango visible
+  var first = xc - Math.floor(xc/state.lambda)*state.lambda;
+  // elegir una cresta cerca del centro-izquierda
+  var xm = first; while (xm*PXPM < W*0.20) xm += state.lambda;
+  var x0 = xm*PXPM, x1=x0+lamPx;
+  if (x1 > W-20){ x0 -= lamPx; x1 -= lamPx; }
+  var ytop = yc - state.A - 16;
+  ctx.save();
+  ctx.strokeStyle='rgba(11,10,46,.45)'; ctx.lineWidth=1.4;
+  // líneas verticales en las crestas
+  ctx.setLineDash([3,4]);
+  ctx.beginPath(); ctx.moveTo(x0,yc-state.A); ctx.lineTo(x0,ytop-4); ctx.moveTo(x1,yc-state.A); ctx.lineTo(x1,ytop-4); ctx.stroke();
+  ctx.setLineDash([]);
+  // flecha doble
+  ctx.beginPath(); ctx.moveTo(x0,ytop); ctx.lineTo(x1,ytop); ctx.stroke();
+  arrowHead(x0,ytop,1); arrowHead(x1,ytop,-1);
+  label((x0+x1)/2, ytop-6, 'λ = '+state.lambda.toFixed(2)+' m', '#0b0a2e');
+  ctx.restore();
+}
+function arrowHead(x,y,dir){
+  ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+dir*7,y-4); ctx.lineTo(x+dir*7,y+4); ctx.closePath();
+  ctx.fillStyle='rgba(11,10,46,.55)'; ctx.fill();
+}
+function markCrest(yc){
+  var k=kWave(), w=omega();
+  var xc=(Math.PI/2 + w*t)/k; var first=xc - Math.floor(xc/state.lambda)*state.lambda;
+  var xm=first; while (xm*PXPM < W*0.20) xm+=state.lambda;
+  dot(xm*PXPM, yc-state.A, aqua(), 4.5);
+  label(xm*PXPM, yc-state.A-22, T('crest'), aqua());
+}
+
+// nodos y antinodos de la onda estacionaria: y1+y2 = 2A sin(kx)cos(wt)
+function markNodesAntinodes(yc){
+  var k=kWave(); var lam=state.lambda; var half=lam/2;
+  var amp2 = 2*state.A*Math.abs(Math.cos(omega()*t));
+  // nodos donde sin(kx)=0 → x = n*half
+  ctx.save();
+  var nNodes=0;
+  for (var xm=0; xm*PXPM<=W; xm+=half){
+    var x=xm*PXPM;
+    // línea fina vertical de referencia del nodo
+    ctx.strokeStyle='rgba(11,10,46,.16)'; ctx.lineWidth=1; ctx.setLineDash([2,4]);
+    ctx.beginPath(); ctx.moveTo(x,yc-state.A-4); ctx.lineTo(x,yc+state.A+4); ctx.stroke(); ctx.setLineDash([]);
+    dot(x,yc,'#060036',3.5); nNodes++;
+  }
+  // antinodos en x = (n+1/2)*half ... realmente en x=lam/4 + n*lam/2
+  for (var xa=lam/4; xa*PXPM<=W; xa+=half){
+    var xx=xa*PXPM;
+    var yy = yc - 2*state.A*Math.sin(k*xa)*Math.cos(omega()*t);
+    dot(xx, yc-amp2, '#E63289', 4); dot(xx, yc+amp2, '#E63289', 4);
+  }
+  ctx.restore();
+  // etiquetas (una sola, para no saturar)
+  label(70, yc+state.A+20, '● '+T('node'), '#060036');
+  label(70+ (lang==='en'?70:64), yc+state.A+20, '● '+T('antinode'), '#E63289');
+}
+
+/* ====================== Loop con timestep FIJO 60 Hz ====================== */
+var DT = 1/60, acc = 0, last = (typeof performance!=='undefined'?performance.now():Date.now());
+function step(dt){ t += dt; }
+function frame(){
+  var nowMs = (typeof performance!=='undefined'?performance.now():Date.now());
+  var elapsed = (nowMs - last)/1000; if (elapsed>0.25) elapsed=0.25; last=nowMs;
+  acc += elapsed;
+  while (acc >= DT){ step(DT); acc -= DT; }
+  try { draw(); } catch(e){}
+  requestAnimationFrame(frame);
+}
+
+/* ====================== Leyenda ====================== */
+(function(){
+  var legEl=document.getElementById('legend');
+  var items=[['#44BCF9', T('w1')],['#E63289', T('w2')],[aqua(), T('sumW')],['#060036', T('node')],['#E63289', T('antinode')]];
+  items.forEach(function(it){
+    var d=document.createElement('div'); d.className='leg';
+    d.innerHTML='<span class="sw" style="background:'+it[0]+'"></span>'+it[1];
+    legEl.appendChild(d);
+  });
+})();
+function setTag(s){ document.getElementById('statusTag').textContent=s; }
+
+/* ====================== arranque ====================== */
+try {
+  resize(); refreshReadouts(); updateScore(); setLevel(1); setTag(T('tagFree'));
+  requestAnimationFrame(frame);
+} catch(e){ fail(); }
+</script>
+</body>
+</html>

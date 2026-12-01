@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Laboratorio de Velocidad de Reacción · Campvs AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Russo+One&family=Poppins:wght@300;400;500;600;700&display=swap');
+  :root{
+    --celeste:#44BCF9; --fucsia:#E63289; --amarillo:#FFDC00; --navy:#060036; --aqua:#0891B2; --aqua-d:#076d8a;
+    --ink:#0b0a2e; --muted:#5b6472; --line:#e6e8ee; --bg:#f5f7fb; --card:#ffffff;
+    --title:"Russo One",system-ui,sans-serif; --body:"Poppins",system-ui,sans-serif;
+    --shadow:0 8px 28px rgba(6,0,54,.10);
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; height:100%; font-family:var(--body); background:var(--bg); color:var(--ink); overflow:hidden; }
+  #app{ display:flex; flex-direction:column; height:100vh; }
+  header.labtop{ display:flex; align-items:center; gap:12px; padding:10px 16px; background:var(--card); border-bottom:1px solid var(--line); box-shadow:var(--shadow); z-index:6; }
+  .labtop .logo{ height:30px; width:auto; }
+  .labtop .tt{ display:flex; flex-direction:column; line-height:1.2; min-width:0; }
+  .labtop .ttl{ font-family:var(--title); font-size:13px; color:var(--navy); letter-spacing:.01em; }
+  .labtop .sub{ font-size:10.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:40vw; }
+  .labtop .chip{ font-size:10px; font-weight:700; color:#fff; background:var(--aqua); border-radius:99px; padding:2px 8px; }
+  .labtop .lang{ margin-left:auto; display:flex; gap:5px; }
+  .labtop .lang button{ border:1px solid var(--line); background:#fff; color:var(--muted); border-radius:8px; padding:5px 10px; font-weight:600; cursor:pointer; }
+  .labtop .lang button.on{ background:var(--aqua); color:#fff; border-color:var(--aqua); }
+  .goalbar{ display:flex; align-items:center; gap:10px; padding:7px 16px; background:#fff; border-bottom:1px solid var(--line); font-size:12px; }
+  .goalbar .badge{ font-size:10px; font-weight:700; color:#fff; background:var(--aqua); border-radius:99px; padding:2px 9px; }
+  .goalbar #goalText{ color:var(--ink); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .goalbar .ok{ margin-left:auto; color:var(--muted); font-weight:700; white-space:nowrap; font-size:11.5px; }
+  main.labmain{ flex:1; display:flex; min-height:0; }
+  #stage{ flex:1; min-width:0; position:relative; background:radial-gradient(120% 90% at 50% 0%, #ffffff 0%, #eef2f8 45%, #dde6f0 100%); }
+  #cv{ width:100%; height:100%; display:block; }
+  .hint3d{ position:absolute; top:10px; left:12px; font-size:11px; color:var(--muted); background:rgba(255,255,255,.78); border:1px solid var(--line); border-radius:7px; padding:4px 9px; }
+  #err{ display:none; position:absolute; inset:0; align-items:center; justify-content:center; text-align:center; color:var(--fucsia); padding:24px; font-size:14px; }
+  aside.labpanel{ width:340px; border-left:1px solid var(--line); background:var(--card); padding:14px 16px; overflow:auto; }
+  .psec{ margin-bottom:14px; }
+  .ptitle{ font-size:10px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); font-weight:700; margin-bottom:7px; }
+  .exps{ display:flex; flex-direction:column; gap:6px; }
+  .exp{ display:flex; align-items:center; gap:8px; border:1px solid var(--line); background:#fff; border-radius:10px; padding:7px 9px; cursor:pointer; color:var(--ink); font-size:11.5px; font-weight:600; text-align:left; transition:border-color .12s, background .12s, transform .07s; }
+  .exp:active{ transform:scale(.98); } .exp.sel{ border-color:var(--aqua); background:#e9f7fb; color:var(--aqua-d); }
+  .exp .ei{ font-size:15px; }
+  .ins{ margin-bottom:11px; }
+  .ins .lab{ display:flex; justify-content:space-between; font-size:11px; margin-bottom:4px; color:var(--ink); font-weight:500; }
+  .ins .lab.star{ color:var(--aqua-d); font-weight:700; }
+  .ins .lab .v{ color:var(--aqua-d); font-weight:700; }
+  .ins input[type=range]{ width:100%; accent-color:var(--aqua); }
+  .ins .ends{ display:flex; justify-content:space-between; font-size:9px; color:var(--muted); margin-top:1px; }
+  .nav{ display:flex; gap:8px; margin:10px 0 8px; }
+  .nav button{ flex:1; padding:10px; border:0; border-radius:10px; background:var(--aqua); color:#fff; font-weight:700; font-size:12.5px; cursor:pointer; transition:background .12s, transform .07s; }
+  .nav button.ghost{ background:#fff; color:var(--ink); border:1px solid var(--line); }
+  .nav button:active{ transform:scale(.98); }
+  .toolrow{ display:flex; gap:6px; }
+  .toolrow button{ flex:1; padding:7px 6px; border:1px solid var(--line); border-radius:9px; background:#fff; color:var(--ink); font-weight:600; font-size:11px; cursor:pointer; }
+  .toolrow button.on{ background:var(--amarillo); color:#3a2c00; border-color:var(--amarillo); }
+  .readouts{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; margin:11px 0; }
+  .ro{ background:#f7f9fc; border:1px solid var(--line); border-radius:10px; padding:7px 8px; text-align:center; }
+  .ro .k{ font-size:9px; text-transform:uppercase; letter-spacing:.3px; color:var(--muted); }
+  .ro .v{ font-size:14px; font-weight:700; color:var(--navy); font-variant-numeric:tabular-nums; }
+  #invBox{ display:none; background:#fffdf3; border:1px solid #f1e6b6; border-radius:11px; padding:10px; margin-bottom:12px; }
+  #invBox.show{ display:block; }
+  #invBox .it{ font-size:11px; color:var(--ink); margin-bottom:6px; }
+  #zoneBar{ position:relative; height:12px; border-radius:99px; background:linear-gradient(90deg,#9fd0ff 0%,#9fd0ff 28%,#7ee0a8 28%,#7ee0a8 56%,#ffb27a 56%,#ff8b6b 100%); }
+  #zoneMark{ position:absolute; top:-3px; width:3px; height:18px; background:var(--navy); border-radius:2px; transform:translateX(-50%); left:50%; transition:left .15s; }
+  #zoneVerdict{ font-size:12px; font-weight:700; margin-top:7px; text-align:center; }
+  .concept{ font-size:11.5px; color:var(--ink); line-height:1.5; background:#f3fbfd; border:1px solid #d4eef4; border-left:3px solid var(--aqua); border-radius:10px; padding:9px 11px; }
+  .concept b{ color:var(--aqua-d); }
+  @media(max-width:760px){
+    main.labmain{ flex-direction:column; } aside.labpanel{ width:100%; height:54%; border-left:0; border-top:1px solid var(--line); } #stage{ height:46%; }
+    .labtop .sub{ display:none; } .labtop .chip{ display:none; }
+  }
+  .pubfoot{ flex:0 0 auto; text-align:center; font-size:11px; padding:4px 12px; background:#fff; border-top:1px solid #e6e8ee; color:#5b6472; font-family:"Poppins",system-ui,sans-serif; }
+  .pubfoot a{ color:#0891B2; text-decoration:none; font-weight:600; } .pubfoot a:hover{ text-decoration:underline; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="labtop">
+    <img class="logo" src="../../assets/logo.png" alt="Campvs AI" onerror="this.style.display='none'"/>
+    <div class="tt">
+      <span class="ttl" data-i18n="brand">Laboratorio de Velocidad de Reacción</span>
+      <span class="sub" data-i18n="subt">Química · cómo cambian las reacciones con las condiciones</span>
+    </div>
+    <span class="chip" data-i18n="chip">Química</span>
+    <div class="lang"><button data-l="es">ES</button><button data-l="en">EN</button></div>
+  </header>
+  <div class="goalbar">
+    <span class="badge" data-i18n="goalBadge">Reto</span>
+    <span id="goalText" data-i18n="goalText">Ajusta las condiciones y pulsa Iniciar. Observa la curva.</span>
+    <span class="ok" id="okMark"></span>
+  </div>
+  <main class="labmain">
+    <section id="stage">
+      <canvas id="cv"></canvas>
+      <div class="hint3d" id="statusTag" data-i18n="tagIdle">Ajusta y pulsa Iniciar</div>
+      <div id="err"></div>
+    </section>
+    <aside class="labpanel">
+      <div class="psec">
+        <div class="ptitle" data-i18n="expT">Experimento</div>
+        <div id="exps" class="exps"></div>
+      </div>
+      <div class="psec">
+        <div class="ptitle" data-i18n="ctrlT">Condiciones</div>
+        <div class="ins" data-var="temp">
+          <div class="lab"><span data-i18n="cTemp">Temperatura</span><span class="v" id="vTemp">20 °C</span></div>
+          <input type="range" id="sTemp" min="0" max="100" step="1" value="20" />
+          <div class="ends"><span data-i18n="cold">fría</span><span data-i18n="hot">caliente</span></div>
+        </div>
+        <div class="ins" data-var="conc">
+          <div class="lab"><span data-i18n="cConc">Concentración</span><span class="v" id="vConc">media</span></div>
+          <input type="range" id="sConc" min="0" max="100" step="1" value="50" />
+          <div class="ends"><span data-i18n="low">baja</span><span data-i18n="high">alta</span></div>
+        </div>
+        <div class="ins" data-var="surf">
+          <div class="lab"><span data-i18n="cSurf">Superficie de contacto</span><span class="v" id="vSurf">media</span></div>
+          <input type="range" id="sSurf" min="0" max="100" step="1" value="50" />
+          <div class="ends"><span data-i18n="grain">grano</span><span data-i18n="powder">polvo</span></div>
+        </div>
+      </div>
+      <div class="nav">
+        <button id="runBtn" data-i18n="run">▶ Iniciar</button>
+        <button id="resetBtn" class="ghost" data-i18n="reset">↺ Reiniciar</button>
+      </div>
+      <div class="toolrow">
+        <button id="invBtn">🔬 <span data-i18n="investig">Investigador</span></button>
+      </div>
+
+      <div class="readouts">
+        <div class="ro"><div class="k" data-i18n="roRate">Rapidez</div><div class="v" id="roRate">—</div></div>
+        <div class="ro"><div class="k" data-i18n="roT90">t 90%</div><div class="v" id="roT90">—</div></div>
+        <div class="ro"><div class="k" data-i18n="roProd">Producto</div><div class="v" id="roProd">0%</div></div>
+      </div>
+
+      <div id="invBox">
+        <div class="it" data-i18n="invTip">Mueve los deslizadores para que la reacción termine dentro de la zona verde (ni muy lenta ni muy rápida).</div>
+        <div id="zoneBar"><div id="zoneMark"></div></div>
+        <div id="zoneVerdict"></div>
+      </div>
+
+      <div class="psec">
+        <div class="ptitle" data-i18n="conceptT">Qué está pasando</div>
+        <div class="concept" id="concept">—</div>
+      </div>
+    </aside>
+  </main>
+  <footer class="pubfoot" id="pubfoot">by <a href="https://campvs.ai" target="_blank" rel="noopener">Campvs</a> · <a id="pf3d" href="https://campvs.ai" target="_blank" rel="noopener">Versión 3D en Campvs</a></footer>
+  <script>try{ if(new URLSearchParams(location.search).get('lang')==='en') document.getElementById('pf3d').textContent='3D version on Campvs'; }catch(e){}</script>
+</div>
+<script>
+/* ====================== i18n ====================== */
+var I18N = {
+  es:{ brand:'Laboratorio de Velocidad de Reacción', subt:'Química · cómo cambian las reacciones con las condiciones', chip:'Química',
+       goalBadge:'Reto', goalText:'Ajusta las condiciones y pulsa Iniciar. Observa la curva.',
+       expT:'Experimento', ctrlT:'Condiciones', conceptT:'Qué está pasando', investig:'Investigador',
+       cTemp:'Temperatura', cConc:'Concentración', cSurf:'Superficie de contacto',
+       cold:'fría', hot:'caliente', low:'baja', high:'alta', grain:'grano', powder:'polvo',
+       run:'▶ Iniciar', reset:'↺ Reiniciar', tagIdle:'Ajusta y pulsa Iniciar', tagRun:'Reaccionando…', tagDone:'Reacción completa',
+       roRate:'Rapidez', roT90:'t 90%', roProd:'Producto',
+       slow:'lenta', medium:'media', fast:'rápida', concLow:'baja', concMed:'media', concHigh:'alta',
+       invTip:'Mueve los deslizadores para que la reacción termine dentro de la zona verde (ni muy lenta ni muy rápida).',
+       zSlow:'🐢 Muy lenta — sube temperatura, concentración o superficie', zFast:'🔥 Muy rápida — baja alguna condición', zGreen:'✅ ¡Zona verde! Reacción óptima',
+       prodT:'producto (%)', timeT:'tiempo (s)', greenHits:'zonas verde',
+       cActiv:'Toda reacción necesita una <b>energía de activación</b> para empezar. Las condiciones cambian cuántos choques entre partículas la superan por segundo.',
+       cTempX:'<b>La temperatura manda aquí:</b> más calor da a las partículas más energía para superar la energía de activación → más choques efectivos → reacción más rápida (regla práctica: ~2× por cada +10 °C).',
+       cConcX:'<b>La concentración manda aquí:</b> más partículas en el mismo volumen = más choques por segundo → reacción más rápida.',
+       cSurfX:'<b>La superficie manda aquí:</b> el polvo expone mucha más área que el grano entero, así que choca y reacciona más rápido.' },
+  en:{ brand:'Reaction Rate Lab', subt:'Chemistry · how reactions change with conditions', chip:'Chemistry',
+       goalBadge:'Challenge', goalText:'Set the conditions and press Start. Watch the curve.',
+       expT:'Experiment', ctrlT:'Conditions', conceptT:'What is happening', investig:'Researcher',
+       cTemp:'Temperature', cConc:'Concentration', cSurf:'Contact surface',
+       cold:'cold', hot:'hot', low:'low', high:'high', grain:'grain', powder:'powder',
+       run:'▶ Start', reset:'↺ Reset', tagIdle:'Set conditions and Start', tagRun:'Reacting…', tagDone:'Reaction complete',
+       roRate:'Speed', roT90:'t 90%', roProd:'Product',
+       slow:'slow', medium:'medium', fast:'fast', concLow:'low', concMed:'medium', concHigh:'high',
+       invTip:'Move the sliders so the reaction finishes inside the green zone (not too slow, not too fast).',
+       zSlow:'🐢 Too slow — raise temperature, concentration or surface', zFast:'🔥 Too fast — lower a condition', zGreen:'✅ Green zone! Optimal reaction',
+       prodT:'product (%)', timeT:'time (s)', greenHits:'green zones',
+       cActiv:'Every reaction needs an <b>activation energy</b> to start. Conditions change how many particle collisions beat it per second.',
+       cTempX:'<b>Temperature rules here:</b> more heat gives particles more energy to overcome the activation energy → more effective collisions → faster reaction (rule of thumb: ~2× per +10 °C).',
+       cConcX:'<b>Concentration rules here:</b> more particles in the same volume = more collisions per second → faster reaction.',
+       cSurfX:'<b>Surface rules here:</b> powder exposes much more area than a whole grain, so it collides and reacts faster.' }
+};
+var Q = new URLSearchParams(location.search);
+var lang = (Q.get('lang') === 'en') ? 'en' : 'es';
+document.documentElement.lang = lang;
+function T(k){ return (I18N[lang] && I18N[lang][k]) || k; }
+function L(o){ return (o && (o[lang]!=null ? o[lang] : o.es)) || ''; }
+document.querySelectorAll('[data-i18n]').forEach(function(el){ el.innerHTML = T(el.getAttribute('data-i18n')); });
+document.querySelectorAll('.lang button').forEach(function(b){
+  if (b.getAttribute('data-l')===lang) b.classList.add('on');
+  b.onclick = function(){ if (b.getAttribute('data-l')===lang) return; Q.set('lang', b.getAttribute('data-l')); location.search = Q.toString(); };
+});
+function report(event, detail){ /* sin telemetria: no se envia nada fuera de la pagina */ }
+function fail(msg){ var e=document.getElementById('err'); e.style.display='flex'; e.textContent = msg || (lang==='en'?'Could not load.':'No se pudo cargar.'); }
+
+/* ====================== Experimentos ====================== */
+var EXPS = [
+  { id:'tableta', ei:'💊', k0:0.10, star:'temp', es:'Tableta efervescente', en:'Effervescent tablet',
+    es2:'en agua fría, templada o caliente', en2:'in cold, warm or hot water', solid:'tablet', liquid:'#dbeaf6' },
+  { id:'peroxido', ei:'🧫', k0:0.09, star:'temp', es:'Agua oxigenada + levadura', en:'Hydrogen peroxide + yeast',
+    es2:'con y sin calentamiento', en2:'with and without heating', solid:'foam', liquid:'#eaf3f7' },
+  { id:'vinbic', ei:'🧂', k0:0.11, star:'surf', es:'Vinagre + bicarbonato', en:'Vinegar + baking soda',
+    es2:'polvo fino vs grano grueso', en2:'fine powder vs coarse grain', solid:'powder', liquid:'#ece9d4' }
+];
+var curExp = EXPS[0];
+
+/* ====================== Modelo cinético ====================== */
+var TMAX = 16;                 // eje de tiempo (s)
+var TARGET_LO = 4.5, TARGET_HI = 9; // zona verde: t90 (s)
+var cond = { temp:20, conc:50, surf:50 };
+function tempF(){ return Math.pow(2,(cond.temp-20)/12); }
+function concF(){ return 0.4 + 1.6*(cond.conc/100); }
+function surfF(){ return 0.5 + 1.5*(cond.surf/100); }
+function kNow(){ return Math.max(0.04, Math.min(1.6, curExp.k0*tempF()*concF()*surfF())); }
+function t90of(k){ return Math.log(10)/k; }   // tiempo para 90%
+
+/* ====================== Estado ====================== */
+var phase='idle', P=0, t=0, samples=[], greenHits=0, invMode=false, runs=0;
+
+/* ====================== UI ====================== */
+var expsEl=document.getElementById('exps');
+EXPS.forEach(function(e){
+  var b=document.createElement('button'); b.className='exp'; b.dataset.id=e.id;
+  b.innerHTML='<span class="ei">'+e.ei+'</span><span>'+L(e)+'<br><span style="font-weight:400;color:var(--muted);font-size:9.5px">'+(lang==='en'?e.en2:e.es2)+'</span></span>';
+  b.onclick=function(){ selectExp(e.id); };
+  expsEl.appendChild(b);
+});
+function selectExp(id){
+  curExp = EXPS.filter(function(e){return e.id===id;})[0];
+  document.querySelectorAll('.exp').forEach(function(b){ b.classList.toggle('sel', b.dataset.id===id); });
+  document.querySelectorAll('.ins').forEach(function(el){ el.querySelector('.lab').classList.toggle('star', el.dataset.var===curExp.star); });
+  resetRun(); updateReadouts(); updateConcept();
+}
+
+function bindSlider(sid, key, fmt){
+  var s=document.getElementById(sid);
+  s.oninput=function(){ cond[key]=parseInt(this.value,10); document.getElementById('v'+key.charAt(0).toUpperCase()+key.slice(1)).textContent=fmt(cond[key]); updateReadouts(); updateConcept(); };
+}
+bindSlider('sTemp','temp', function(v){ return v+' °C'; });
+bindSlider('sConc','conc', function(v){ return v<34?T('concLow'):v<67?T('concMed'):T('concHigh'); });
+bindSlider('sSurf','surf', function(v){ return v<34?T('grain'):v<67?T('medium'):T('powder'); });
+
+document.getElementById('runBtn').onclick = function(){ startRun(); };
+document.getElementById('resetBtn').onclick = function(){ resetRun(); };
+document.getElementById('invBtn').onclick = function(){ invMode=!invMode; this.classList.toggle('on', invMode); document.getElementById('invBox').classList.toggle('show', invMode); updateReadouts(); };
+
+function startRun(){ phase='run'; P=0; t=0; samples=[{t:0,P:0}]; setTag(T('tagRun')); runs++; }
+function resetRun(){ phase='idle'; P=0; t=0; samples=[]; setTag(T('tagIdle')); updateReadouts(); }
+
+function rateWord(k){ return k<0.14?T('slow'):k<0.5?T('medium'):T('fast'); }
+function updateReadouts(){
+  var k=kNow(), t90=t90of(k);
+  document.getElementById('roRate').textContent = rateWord(k);
+  document.getElementById('roT90').textContent = (t90>TMAX? '>'+TMAX : t90.toFixed(1))+' s';
+  document.getElementById('roProd').textContent = Math.round(P*100)+'%';
+  // zona verde
+  var mark=document.getElementById('zoneMark');
+  // mapeo t90 0..18 → 0..100% (invertido: rápido=derecha). usamos rapidez: pos por t90
+  var pos = 100*(1 - Math.max(0,Math.min(1,(t90-2)/16))); // t90 2s→100% (rápido), 18s→0% (lento)
+  mark.style.left = Math.max(2,Math.min(98,pos))+'%';
+  var v=document.getElementById('zoneVerdict');
+  if (t90>TARGET_HI){ v.textContent=T('zSlow'); v.style.color='#2f6fd0'; }
+  else if (t90<TARGET_LO){ v.textContent=T('zFast'); v.style.color='#e0592a'; }
+  else { v.textContent=T('zGreen'); v.style.color='#16a34a'; }
+}
+function updateConcept(){
+  var key = curExp.star==='temp'?'cTempX':curExp.star==='conc'?'cConcX':'cSurfX';
+  document.getElementById('concept').innerHTML = T(key)+' '+T('cActiv');
+}
+function updateScore(){ document.getElementById('okMark').textContent = invMode? ('🎯 '+greenHits+' '+T('greenHits')) : ('🧪 '+runs); }
+
+/* ====================== Canvas ====================== */
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d'), W=0,H=0,DPR=1;
+function resize(){ var st=document.getElementById('stage'); DPR=Math.min(window.devicePixelRatio||1,2); W=st.clientWidth; H=st.clientHeight; cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); }
+window.addEventListener('resize', resize);
+
+var bubbles=[], spawnAcc=0;
+function now(){ return performance.now()/1000; }
+var lastT=now();
+function loop(){ var tn=now(); var dt=Math.min(0.05,tn-lastT); lastT=tn; update(dt); draw(); requestAnimationFrame(loop); }
+function update(dt){
+  var k=kNow(), r=k*(1-P);
+  if (phase==='run'){
+    P += r*dt; t += dt;
+    samples.push({t:t,P:P});
+    document.getElementById('roProd').textContent = Math.round(P*100)+'%';
+    if (P>=0.995 || t>=TMAX){ phase='done'; setTag(T('tagDone')); finishRun(k); }
+  }
+  // burbujas según rapidez instantánea (también un poco en idle si rápido, para previsualizar)
+  var emit = (phase==='run')? r*46 : 0;
+  spawnAcc += emit*dt;
+  while (spawnAcc>=1){ spawnAcc-=1; bubbles.push({ y:0, x:(Math.random()-0.5)*0.7, r:1.3+Math.random()*3.2, v:0.45+Math.random()*0.5+k*0.4, w:Math.random()*6.28 }); }
+  for (var i=bubbles.length-1;i>=0;i--){ var b=bubbles[i]; b.y+=b.v*dt; b.w+=dt*4; if (b.y>=1) bubbles.splice(i,1); }
+}
+function finishRun(k){
+  var t90=t90of(k), green=(t90>=TARGET_LO && t90<=TARGET_HI);
+  if (invMode && green){ greenHits++; }
+  updateScore();
+  report('done', { experiment:curExp.id, temp:cond.temp, conc:cond.conc, surf:cond.surf, k:+k.toFixed(3), t90:+t90.toFixed(1), greenZone:green, mode:invMode?'researcher':'free' });
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  var Lw=Math.min(W*0.36,196);
+  drawBeaker(8, Lw);
+  drawGraph(Lw+6, W-12);
+}
+function drawBeaker(x0, x1){
+  var aw=x1-x0, bw=Math.min(aw*0.7,130), bh=Math.min(H*0.5,210);
+  var bx=x0+(aw-bw)/2, by=(H*0.78)-bh;
+  var ix=bx+8, iy=by+7, iw=bw-16, ih=bh-14, ib=iy+ih;
+  // sombra
+  ctx.fillStyle='rgba(11,10,46,.07)'; ctx.beginPath(); ctx.ellipse(bx+bw/2, by+bh+5, bw*0.45, 9, 0,0,6.28); ctx.fill();
+  // líquido
+  var fill=0.6, top=iy+ih*(1-fill);
+  ctx.save(); clipInterior(ix,iy,iw,ih);
+  ctx.fillStyle=curExp.liquid; ctx.globalAlpha=0.92; ctx.fillRect(ix,top,iw,ib-top+1); ctx.globalAlpha=1;
+  ctx.fillStyle='rgba(255,255,255,.28)'; ctx.fillRect(ix,top,iw,2);
+  // reactante (sólido que se consume con P)
+  var left=1-P;
+  if (curExp.solid==='tablet' && left>0.02){ ctx.fillStyle='rgba(255,255,255,.92)'; ctx.strokeStyle='rgba(11,10,46,.15)';
+    var tw=iw*0.34*left+4; ctx.beginPath(); ctx.ellipse(ix+iw/2, ib-10, tw/2, 5*left+2, 0,0,6.28); ctx.fill(); ctx.stroke(); }
+  if (curExp.solid==='powder' && left>0.02){ ctx.fillStyle='rgba(245,245,250,.95)';
+    ctx.beginPath(); ctx.moveTo(ix+iw*0.3,ib); ctx.quadraticCurveTo(ix+iw/2, ib-14*left, ix+iw*0.7, ib); ctx.fill(); }
+  // burbujas
+  for (var i=0;i<bubbles.length;i++){ var b=bubbles[i]; var bx2=ix+iw/2+(b.x+Math.sin(b.w)*0.05)*iw*0.42, byy=ib-(ib-top)*b.y;
+    ctx.strokeStyle='rgba(11,10,46,.25)'; ctx.fillStyle='rgba(255,255,255,.55)'; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(bx2,byy,b.r,0,6.28); ctx.fill(); ctx.stroke(); }
+  ctx.restore();
+  // vidrio
+  ctx.save(); ctx.beginPath(); glassPath(ctx,bx,by,bw,bh);
+  ctx.strokeStyle='rgba(11,10,46,.30)'; ctx.lineWidth=2.3; ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.28)'; ctx.fillRect(bx+11,by+15,3.5,bh-42); ctx.restore();
+  // termómetro
+  drawThermo(bx+bw+10, by, bh, cond.temp);
+}
+function drawThermo(x,by,bh,temp){
+  var th=bh*0.74, ty=by+bh*0.13, w=8, f=temp/100;
+  ctx.fillStyle='rgba(11,10,46,.08)'; ctx.strokeStyle='rgba(11,10,46,.25)'; ctx.lineWidth=1; roundRect(x,ty,w,th,4); ctx.fill(); ctx.stroke();
+  var col = f<0.34?'#2f8fd0':f<0.67?'#e0a32a':'#e0592a';
+  ctx.fillStyle=col; var hh=Math.max(8,th*f); roundRect(x,ty+th-hh,w,hh,4); ctx.fill();
+  ctx.beginPath(); ctx.arc(x+w/2,ty+th+6,8,0,6.28); ctx.fill();
+  ctx.fillStyle='var(--muted)'; ctx.font='9px Poppins,system-ui'; ctx.textAlign='center'; ctx.fillStyle='rgba(11,10,46,.6)';
+  ctx.fillText(temp+'°', x+w/2, ty-4);
+}
+function drawGraph(x0, x1){
+  var pad=34, gx=x0+pad, gy=22, gw=(x1-x0)-pad-8, gh=H-22-34;
+  if (gw<60) return;
+  // marco
+  ctx.fillStyle='#ffffff'; ctx.strokeStyle='#e6e8ee';
+  ctx.lineWidth=1; roundRect(gx-6,gy-6,gw+12,gh+12,8); ctx.fill(); ctx.stroke();
+  // zona verde (investigador): banda vertical entre TARGET_LO..HI
+  if (invMode){
+    var zx0=gx+gw*(TARGET_LO/TMAX), zx1=gx+gw*(TARGET_HI/TMAX);
+    ctx.fillStyle='rgba(126,224,168,.22)'; ctx.fillRect(zx0,gy,zx1-zx0,gh);
+    ctx.strokeStyle='rgba(22,163,74,.5)'; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(zx0,gy); ctx.lineTo(zx0,gy+gh); ctx.moveTo(zx1,gy); ctx.lineTo(zx1,gy+gh); ctx.stroke(); ctx.setLineDash([]);
+  }
+  // gridlines + ejes
+  ctx.strokeStyle='rgba(11,10,46,.08)'; ctx.lineWidth=1; ctx.fillStyle='rgba(11,10,46,.5)'; ctx.font='9px Poppins,system-ui';
+  for (var p=0;p<=100;p+=25){ var yy=gy+gh*(1-p/100); ctx.beginPath(); ctx.moveTo(gx,yy); ctx.lineTo(gx+gw,yy); ctx.stroke(); ctx.textAlign='right'; ctx.fillText(p+'', gx-4, yy+3); }
+  for (var s=0;s<=TMAX;s+=4){ var xx=gx+gw*(s/TMAX); ctx.textAlign='center'; ctx.fillText(s+'', xx, gy+gh+13); }
+  // línea 90%
+  ctx.strokeStyle='rgba(11,10,46,.18)'; ctx.setLineDash([4,3]); var y90=gy+gh*(1-0.9); ctx.beginPath(); ctx.moveTo(gx,y90); ctx.lineTo(gx+gw,y90); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle='rgba(11,10,46,.45)'; ctx.textAlign='left'; ctx.fillText('90%', gx+2, y90-3);
+  // ejes
+  ctx.strokeStyle='rgba(11,10,46,.35)'; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(gx,gy); ctx.lineTo(gx,gy+gh); ctx.lineTo(gx+gw,gy+gh); ctx.stroke();
+  // etiquetas
+  ctx.fillStyle='rgba(11,10,46,.55)'; ctx.font='9.5px Poppins,system-ui'; ctx.textAlign='center';
+  ctx.fillText(T('timeT'), gx+gw/2, gy+gh+26);
+  ctx.save(); ctx.translate(gx-26, gy+gh/2); ctx.rotate(-Math.PI/2); ctx.fillText(T('prodT'),0,0); ctx.restore();
+  // curva
+  if (samples.length>1){
+    ctx.strokeStyle='#0891B2'; ctx.lineWidth=2.4; ctx.beginPath();
+    for (var i=0;i<samples.length;i++){ var sx=gx+gw*Math.min(1,samples[i].t/TMAX), sy=gy+gh*(1-Math.min(1,samples[i].P)); i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy); }
+    ctx.stroke();
+    // punto actual
+    var lastS=samples[samples.length-1]; var px=gx+gw*Math.min(1,lastS.t/TMAX), py=gy+gh*(1-Math.min(1,lastS.P));
+    ctx.fillStyle='#E63289'; ctx.beginPath(); ctx.arc(px,py,3.5,0,6.28); ctx.fill();
+  } else {
+    // curva previa (predicción) tenue con k actual
+    var k=kNow(); ctx.strokeStyle='rgba(8,145,178,.28)'; ctx.lineWidth=2; ctx.setLineDash([5,4]); ctx.beginPath();
+    for (var s2=0;s2<=TMAX;s2+=0.4){ var Pp=1-Math.exp(-k*s2); var sx2=gx+gw*(s2/TMAX), sy2=gy+gh*(1-Pp); s2===0?ctx.moveTo(sx2,sy2):ctx.lineTo(sx2,sy2); }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+}
+function glassPath(ctx,x,y,w,h){
+  ctx.moveTo(x+6,y); ctx.lineTo(x-3,y+5); ctx.moveTo(x,y+4);
+  ctx.lineTo(x,y+h-12); ctx.quadraticCurveTo(x,y+h,x+12,y+h);
+  ctx.lineTo(x+w-12,y+h); ctx.quadraticCurveTo(x+w,y+h,x+w,y+h-12); ctx.lineTo(x+w,y+4);
+}
+function clipInterior(ix,iy,iw,ih){
+  var rb=12; ctx.beginPath(); ctx.moveTo(ix,iy); ctx.lineTo(ix,iy+ih-rb); ctx.quadraticCurveTo(ix,iy+ih,ix+rb,iy+ih);
+  ctx.lineTo(ix+iw-rb,iy+ih); ctx.quadraticCurveTo(ix+iw,iy+ih,ix+iw,iy+ih-rb); ctx.lineTo(ix+iw,iy); ctx.closePath(); ctx.clip();
+}
+function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function setTag(s){ document.getElementById('statusTag').textContent=s; }
+
+/* ====================== arranque ====================== */
+try { resize(); selectExp('tableta'); updateScore(); requestAnimationFrame(loop); }
+catch(e){ fail(); }
+</script>
+</body>
+</html>

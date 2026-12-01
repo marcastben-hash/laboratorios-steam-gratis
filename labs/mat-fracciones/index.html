@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Laboratorio de Fracciones · Campvs AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  /* Diseño OFICIAL de los Laboratorios (lab-ui.css): fondo blanco, acento AQUA, marca celeste/fucsia/amarillo. */
+  @import url('https://fonts.googleapis.com/css2?family=Russo+One&family=Poppins:wght@300;400;500;600;700&display=swap');
+  :root{
+    --celeste:#44BCF9; --fucsia:#E63289; --amarillo:#FFDC00; --navy:#060036; --aqua:#0891B2; --aqua-d:#076d8a;
+    --ink:#0b0a2e; --muted:#5b6472; --line:#e6e8ee; --bg:#f5f7fb; --card:#ffffff; --good:#16a34a; --bad:#e11d48;
+    --title:"Russo One",system-ui,sans-serif; --body:"Poppins",system-ui,sans-serif;
+    --shadow:0 8px 28px rgba(6,0,54,.10);
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; height:100%; font-family:var(--body); background:var(--bg); color:var(--ink); overflow:hidden; touch-action:manipulation; }
+  #app{ display:flex; flex-direction:column; height:100vh; }
+  header.labtop{ display:flex; align-items:center; gap:12px; padding:10px 16px; background:var(--card); border-bottom:1px solid var(--line); box-shadow:var(--shadow); z-index:6; }
+  .labtop .logo{ height:30px; width:auto; }
+  .labtop .tt{ display:flex; flex-direction:column; line-height:1.15; min-width:0; }
+  .labtop .ttl{ font-family:var(--title); font-size:13px; color:var(--navy); letter-spacing:.01em; }
+  .labtop .sub{ font-size:10.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:46vw; }
+  .labtop .chip{ font-size:10px; font-weight:700; color:#fff; background:var(--aqua); border-radius:99px; padding:2px 8px; white-space:nowrap; }
+  .labtop .lang{ margin-left:auto; display:flex; gap:5px; }
+  .labtop .lang button{ border:1px solid var(--line); background:#fff; color:var(--muted); border-radius:8px; padding:5px 10px; font-weight:600; cursor:pointer; font-family:var(--body); }
+  .labtop .lang button.on{ background:var(--aqua); color:#fff; border-color:var(--aqua); }
+  .goalbar{ display:flex; align-items:center; gap:10px; padding:8px 16px; background:#fff; border-bottom:1px solid var(--line); font-size:13px; }
+  .goalbar .badge{ font-size:10px; font-weight:700; color:#fff; background:var(--fucsia); border-radius:99px; padding:3px 9px; white-space:nowrap; }
+  .goalbar #goalText{ color:var(--ink); font-weight:600; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .goalbar .prog{ margin-left:auto; color:var(--muted); font-weight:700; white-space:nowrap; font-size:12px; }
+  main.labmain{ flex:1; display:flex; flex-direction:column; min-height:0; padding:12px 14px 14px; gap:12px; }
+  /* zona de cajas */
+  #buckets{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .bucket{ flex:1 1 0; min-width:120px; max-width:240px; min-height:120px; background:var(--card); border:2.5px dashed var(--line); border-radius:18px; padding:10px 8px 8px; display:flex; flex-direction:column; align-items:center; transition:border-color .15s, background .15s, transform .1s; cursor:pointer; }
+  .bucket.armed{ border-color:var(--aqua); background:#f0fbfe; }
+  .bucket.good{ border-color:var(--good); background:#effaf1; animation:pop .3s; }
+  .bucket.bad{ border-color:var(--bad); background:#fdf0f3; animation:shake .3s; }
+  .bucket .bhead{ display:flex; align-items:center; gap:6px; font-weight:700; font-size:13px; color:var(--navy); margin-bottom:6px; }
+  .bucket .bemoji{ font-size:22px; }
+  .bucket .drop{ display:flex; gap:5px; flex-wrap:wrap; justify-content:center; align-content:flex-start; }
+  .bucket .drop .placed{ font-size:26px; animation:drop .35s; }
+  /* bandeja de fichas */
+  #tray{ flex:1; min-height:0; overflow:auto; display:flex; gap:10px; flex-wrap:wrap; align-content:flex-start; justify-content:center; padding:6px; background:#fff; border:1px solid var(--line); border-radius:16px; }
+  .chip{ display:flex; flex-direction:column; align-items:center; gap:2px; background:#fff; border:2px solid var(--line); border-radius:16px; padding:10px 12px 7px; min-width:78px; cursor:pointer; transition:transform .1s, border-color .12s, box-shadow .12s; user-select:none; }
+  .chip:active{ transform:scale(.95); }
+  .chip.sel{ border-color:var(--aqua); box-shadow:0 0 0 4px rgba(8,145,178,.16); transform:translateY(-3px) scale(1.05); }
+  .chip.wrong{ animation:shake .3s; border-color:var(--bad); }
+  .chip .e{ font-size:34px; line-height:1; }
+  .chip .l{ font-size:11px; font-weight:600; color:var(--ink); text-align:center; max-width:90px; }
+  .chip.gone{ opacity:0; transform:scale(.3); pointer-events:none; transition:all .35s; }
+  /* pie */
+  .footer{ display:flex; align-items:center; gap:10px; }
+  .hint{ flex:1; font-size:12.5px; color:var(--muted); min-height:18px; font-weight:500; }
+  .btn{ border:0; border-radius:11px; background:var(--aqua); color:#fff; font-weight:700; font-size:13px; padding:10px 16px; cursor:pointer; font-family:var(--body); transition:background .12s, transform .07s; }
+  .btn:active{ transform:scale(.97); } .btn:disabled{ opacity:.4; cursor:default; }
+  .btn.ghost{ background:#fff; color:var(--aqua-d); border:1px solid var(--line); }
+  /* overlay fin de ronda / fin */
+  #ov{ position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(6,0,54,.34); z-index:20; }
+  #ov .card{ background:#fff; border-radius:22px; padding:26px 28px; text-align:center; max-width:340px; box-shadow:var(--shadow); animation:pop .35s; }
+  #ov .big{ font-size:54px; }
+  #ov h2{ font-family:var(--title); color:var(--navy); margin:6px 0 4px; font-size:20px; }
+  #ov p{ color:var(--muted); margin:0 0 16px; font-size:13.5px; }
+  #ov .stars{ font-size:30px; letter-spacing:4px; margin:4px 0 12px; }
+  @keyframes pop{ 0%{ transform:scale(.7); } 60%{ transform:scale(1.06); } 100%{ transform:scale(1); } }
+  @keyframes drop{ 0%{ transform:translateY(-14px) scale(.5); opacity:0; } 100%{ transform:none; opacity:1; } }
+  @keyframes shake{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-6px); } 75%{ transform:translateX(6px); } }
+  @media (max-width:560px){ .bucket{ min-width:96px; } .chip .e{ font-size:30px; } }
+  .pubfoot{ flex:0 0 auto; text-align:center; font-size:11px; padding:4px 12px; background:#fff; border-top:1px solid #e6e8ee; color:#5b6472; font-family:"Poppins",system-ui,sans-serif; }
+  .pubfoot a{ color:#0891B2; text-decoration:none; font-weight:600; } .pubfoot a:hover{ text-decoration:underline; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="labtop">
+    <img class="logo" src="../../assets/logo.png" alt="Campvs AI" onerror="this.style.display='none'"/>
+    <div class="tt"><span class="ttl" id="ttl">Laboratorio de Materia y Fuerzas</span><span class="sub" id="sub">Ciencias · Módulo 1</span></div>
+    <span class="chip" id="gradeChip">1°</span>
+    <div class="lang"><button id="bEs" class="on">ES</button><button id="bEn">EN</button></div>
+  </header>
+  <div class="goalbar"><span class="badge" id="roundBadge">Reto 1</span><span id="goalText">…</span><span class="prog" id="prog">0/0</span></div>
+  <main class="labmain">
+    <div id="buckets"></div>
+    <div id="tray"></div>
+    <div class="footer">
+      <span class="hint" id="hint"></span>
+      <button class="btn ghost" id="btnReset">Reiniciar</button>
+    </div>
+  </main>
+  <div id="ov"><div class="card">
+    <div class="big" id="ovBig">🎉</div>
+    <h2 id="ovTitle">¡Muy bien!</h2>
+    <div class="stars" id="ovStars">⭐⭐⭐</div>
+    <p id="ovText"></p>
+    <button class="btn" id="ovBtn">Siguiente</button>
+  </div></div>
+  <footer class="pubfoot" id="pubfoot">by <a href="https://campvs.ai" target="_blank" rel="noopener">Campvs</a> · <a id="pf3d" href="https://campvs.ai" target="_blank" rel="noopener">Versión 3D en Campvs</a></footer>
+  <script>try{ if(new URLSearchParams(location.search).get('lang')==='en') document.getElementById('pf3d').textContent='3D version on Campvs'; }catch(e){}</script>
+</div>
+<script>
+/* ====================== DATOS DEL LABORATORIO ====================== */
+var STUDIO_ID = 'mat-fracciones';
+var META = { title:{ es:"Laboratorio de Fracciones", en:"Fractions Lab" }, sub:{ es:"Matemáticas · Módulo 3", en:"Math · Module 3" } };
+var ROUNDS = [{tier:1,goal:{es:"¿Entero o mitad?",en:"Whole or half?"},buckets:[{id:"ent",e:"🍕",label:{es:"Entero",en:"Whole"}},{id:"mit",e:"🌗",label:{es:"Mitad",en:"Half"}}],items:[{e:"🍕",label:{es:"",en:""},bucket:"ent"},{e:"🟠",label:{es:"",en:""},bucket:"ent"},{e:"🌕",label:{es:"",en:""},bucket:"ent"},{e:"🌗",label:{es:"",en:""},bucket:"mit"},{e:"◑",label:{es:"",en:""},bucket:"mit"},{e:"🍰",label:{es:"media",en:"half"},bucket:"mit"}]},{tier:2,goal:{es:"¿Menor o mayor que 1/2?",en:"Less or greater than 1/2?"},buckets:[{id:"lt",e:"⬇️",label:{es:"Menor que ½",en:"Less than ½"}},{id:"gt",e:"⬆️",label:{es:"Mayor que ½",en:"Greater than ½"}}],items:[{e:"1/4",label:{es:"",en:""},bucket:"lt"},{e:"1/3",label:{es:"",en:""},bucket:"lt"},{e:"1/5",label:{es:"",en:""},bucket:"lt"},{e:"3/4",label:{es:"",en:""},bucket:"gt"},{e:"2/3",label:{es:"",en:""},bucket:"gt"},{e:"4/5",label:{es:"",en:""},bucket:"gt"}]},{tier:2,goal:{es:"Fracción a porcentaje",en:"Fraction to percent"},buckets:[{id:"p25",e:"25%",label:{es:"25%",en:"25%"}},{id:"p50",e:"50%",label:{es:"50%",en:"50%"}},{id:"p100",e:"100%",label:{es:"100%",en:"100%"}}],items:[{e:"1/4",label:{es:"",en:""},bucket:"p25"},{e:"2/8",label:{es:"",en:""},bucket:"p25"},{e:"1/2",label:{es:"",en:""},bucket:"p50"},{e:"2/4",label:{es:"",en:""},bucket:"p50"},{e:"4/4",label:{es:"",en:""},bucket:"p100"},{e:"3/3",label:{es:"",en:""},bucket:"p100"}]},{tier:3,goal:{es:"¿Menor, igual o mayor que 1?",en:"Less, equal or greater than 1?"},buckets:[{id:"lt",e:"⬇️",label:{es:"Menor que 1",en:"< 1"}},{id:"eq",e:"🟰",label:{es:"Igual a 1",en:"= 1"}},{id:"gt",e:"⬆️",label:{es:"Mayor que 1",en:"> 1"}}],items:[{e:"3/4",label:{es:"",en:""},bucket:"lt"},{e:"2/5",label:{es:"",en:""},bucket:"lt"},{e:"4/4",label:{es:"",en:""},bucket:"eq"},{e:"6/6",label:{es:"",en:""},bucket:"eq"},{e:"5/4",label:{es:"",en:""},bucket:"gt"},{e:"7/3",label:{es:"",en:""},bucket:"gt"}]}];
+/* ====================== MOTOR (compartido por los 7 labs CIE) ====================== */
+var Q = new URLSearchParams(location.search);
+var lang = Q.get('lang')==='en' ? 'en' : 'es';
+var GR = ['PK','K','1','2','3','4','5','6','7','8','9','10','11','12'];
+var grade = Q.get('grade'); if (GR.indexOf(grade) < 0) grade = '1';
+var accent = Q.get('color'); if (accent) document.documentElement.style.setProperty('--aqua', '#' + accent.replace(/^#/, ''));
+var TIER = { PK:1, K:1, '1':2, '2':2, '3':2, '4':3, '5':3, '6':3, '7':3, '8':3, '9':3, '10':3, '11':3, '12':3 };
+var CAP  = { PK:4, K:4, '1':6, '2':6, '3':6, '4':8, '5':8, '6':8, '7':8, '8':8, '9':8, '10':8, '11':8, '12':8 };
+var GLAB = { PK:'PK', K:'K', '1':'1°', '2':'2°', '3':'3°', '4':'4°', '5':'5°', '6':'6°', '7':'7°', '8':'8°', '9':'9°', '10':'10°', '11':'11°', '12':'12°' };
+function L(o){ return o ? (o[lang] || o.es) : ''; }
+var UI = {
+  reset:{es:'Reiniciar',en:'Reset'}, next:{es:'Siguiente →',en:'Next →'}, finish:{es:'¡Terminar!',en:'Finish!'},
+  tapItem:{es:'Toca una ficha y luego su caja.',en:'Tap a chip, then its box.'},
+  great:{es:['¡Excelente!','¡Muy bien!','¡Genial!','¡Lo lograste!'],en:['Excellent!','Great job!','Awesome!','You did it!']},
+  tryAgain:{es:'Mmm… esa no va ahí. ¡Prueba otra caja!',en:'Hmm… not there. Try another box!'},
+  roundDone:{es:'Reto completado',en:'Round complete'},
+  allDone:{es:'¡Completaste el laboratorio!',en:'You finished the lab!'},
+  reto:{es:'Reto',en:'Round'}, ofY:{es:'de',en:'of'}
+};
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+/* selecciona items balanceados por cubeta hasta 'cap' */
+function balanced(items, buckets, cap){
+  var byB={}; buckets.forEach(function(b){ byB[b.id]=[]; });
+  shuffle(items).forEach(function(it){ if(byB[it.bucket]) byB[it.bucket].push(it); });
+  var out=[], idx=0, keep=true;
+  while(out.length<cap && keep){ keep=false; buckets.forEach(function(b){ if(out.length<cap && byB[b.id][idx]){ out.push(byB[b.id][idx]); keep=true; } }); idx++; }
+  return shuffle(out);
+}
+var rounds = ROUNDS.filter(function(r){ return r.tier <= TIER[grade]; });
+if (!rounds.length) rounds = ROUNDS.slice(0,2);
+var ri = 0, sel = null, placed = 0, mistakes = 0, totalStars = 0, reportedSave = false;
+var liveItems = [];
+var el = function(id){ return document.getElementById(id); };
+
+function setLang(l){ lang=l; el('bEs').classList.toggle('on',l==='es'); el('bEn').classList.toggle('on',l==='en');
+  el('ttl').textContent=L(META.title); el('sub').textContent=L(META.sub); el('btnReset').textContent=L(UI.reset);
+  el('gradeChip').textContent=GLAB[grade]; render(); }
+
+function render(){
+  var R = rounds[ri];
+  el('roundBadge').textContent = L(UI.reto)+' '+(ri+1);
+  el('goalText').textContent = L(R.goal);
+  // cajas
+  var bh = '';
+  R.buckets.forEach(function(b){ bh += '<div class="bucket" data-b="'+b.id+'"><div class="bhead"><span class="bemoji">'+b.e+'</span>'+L(b.label)+'</div><div class="drop" id="drop-'+b.id+'"></div></div>'; });
+  el('buckets').innerHTML = bh;
+  // fichas
+  var th = '';
+  liveItems.forEach(function(it,i){ th += '<div class="chip" data-i="'+i+'"><span class="e">'+it.e+'</span><span class="l">'+L(it.label)+'</span></div>'; });
+  el('tray').innerHTML = th;
+  el('prog').textContent = placed + '/' + liveItems.length;
+  el('hint').textContent = L(UI.tapItem);
+  // listeners
+  Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(c){ c.onclick=function(){ selectChip(parseInt(c.dataset.i,10)); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('.bucket'), function(b){ b.onclick=function(){ dropTo(b.dataset.b); }; });
+}
+function startRound(){ var R=rounds[ri]; liveItems = balanced(R.items, R.buckets, CAP[grade]); placed=0; mistakes=0; sel=null; render(); }
+
+function selectChip(i){
+  if(liveItems[i].done) return;
+  sel = (sel===i) ? null : i;
+  Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(c){ c.classList.toggle('sel', parseInt(c.dataset.i,10)===sel); });
+}
+function dropTo(bid){
+  if(sel===null){ flashBucket(bid,'armed'); el('hint').textContent=L(UI.tapItem); return; }
+  var it = liveItems[sel];
+  var chip = document.querySelector('.chip[data-i="'+sel+'"]');
+  if(it.bucket===bid){
+    it.done=true; placed++;
+    var drop=el('drop-'+bid); var s=document.createElement('span'); s.className='placed'; s.textContent=it.e; drop.appendChild(s);
+    if(chip){ chip.classList.add('gone'); }
+    flashBucket(bid,'good');
+    el('prog').textContent = placed+'/'+liveItems.length;
+    el('hint').textContent = pick(L(UI.great));
+    sel=null;
+    if(placed>=liveItems.length){ setTimeout(roundComplete, 480); }
+  } else {
+    mistakes++;
+    flashBucket(bid,'bad');
+    if(chip){ chip.classList.add('wrong'); setTimeout(function(){ chip.classList.remove('wrong'); },320); }
+    el('hint').textContent = L(UI.tryAgain);
+  }
+}
+function flashBucket(bid,cls){ var b=document.querySelector('.bucket[data-b="'+bid+'"]'); if(!b)return; b.classList.add(cls); setTimeout(function(){ b.classList.remove(cls); }, cls==='armed'?500:340); }
+
+function starsFor(m){ return m===0?3 : m<=2?2 : 1; }
+function roundComplete(){
+  var s = starsFor(mistakes); totalStars += s;
+  if(!reportedSave){ reportedSave=true; report('save', { grade:grade, round:ri+1 }); }
+  showOverlay(false, s);
+}
+function showOverlay(isFinal, s){
+  el('ovBig').textContent = isFinal ? '🏆' : pick(['🎉','🌟','✨','🎈']);
+  el('ovStars').textContent = '⭐'.repeat(s) + '☆'.repeat(3-s);
+  if(isFinal){
+    el('ovTitle').textContent = L(UI.allDone);
+    el('ovText').textContent = (lang==='en'?'Total stars: ':'Estrellas totales: ') + totalStars;
+    el('ovBtn').textContent = L(UI.reset);
+  } else {
+    el('ovTitle').textContent = pick(L(UI.great));
+    var last = (ri+1>=rounds.length);
+    el('ovText').textContent = L(UI.roundDone) + ' ' + (ri+1) + ' ' + L(UI.ofY) + ' ' + rounds.length;
+    el('ovBtn').textContent = last ? L(UI.finish) : L(UI.next);
+  }
+  el('ov').style.display='flex';
+}
+function ovNext(){
+  el('ov').style.display='none';
+  if(el('ovTitle').textContent===L(UI.allDone)){ ri=0; totalStars=0; startRound(); return; }
+  if(ri+1>=rounds.length){
+    report('done', { grade:grade, stars:totalStars, rounds:rounds.length });
+    showOverlay(true, starsFor(0)); // muestra trofeo final
+    el('ovStars').textContent = '🏆';
+    return;
+  }
+  ri++; startRound();
+}
+function report(kind, data){
+  /* sin telemetria: no se envia nada fuera de la pagina */
+}
+/* eventos */
+el('bEs').onclick=function(){ setLang('es'); };
+el('bEn').onclick=function(){ setLang('en'); };
+el('btnReset').onclick=function(){ ri=0; totalStars=0; reportedSave=false; startRound(); };
+el('ovBtn').onclick=ovNext;
+/* init */
+el('ttl').textContent=L(META.title); el('sub').textContent=L(META.sub); el('gradeChip').textContent=GLAB[grade];
+el('bEs').classList.toggle('on',lang==='es'); el('bEn').classList.toggle('on',lang==='en');
+startRound();
+</script>
+</body>
+</html>

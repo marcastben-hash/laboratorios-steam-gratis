@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Explora la Célula · Campvs AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Russo+One&family=Poppins:wght@300;400;500;600;700&display=swap');
+  :root{ --celeste:#44BCF9; --fucsia:#E63289; --amarillo:#FFDC00; --navy:#060036; --aqua:#0891B2; --aqua-d:#076d8a;
+    --ink:#0b0a2e; --muted:#5b6472; --line:#e6e8ee; --bg:#f5f7fb; --card:#ffffff; --good:#16a34a;
+    --title:"Russo One",system-ui,sans-serif; --body:"Poppins",system-ui,sans-serif; --shadow:0 8px 28px rgba(6,0,54,.10); }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; height:100%; font-family:var(--body); background:var(--bg); color:var(--ink); overflow:hidden; }
+  #app{ display:flex; flex-direction:column; height:100vh; }
+  header.labtop{ display:flex; align-items:center; gap:12px; padding:10px 16px; background:var(--card); border-bottom:1px solid var(--line); box-shadow:var(--shadow); }
+  .labtop .logo{ height:30px; } .labtop .tt{ display:flex; flex-direction:column; line-height:1.15; }
+  .labtop .ttl{ font-family:var(--title); font-size:13px; color:var(--navy); } .labtop .sub{ font-size:10.5px; color:var(--muted); }
+  .labtop .lang{ margin-left:auto; display:flex; gap:5px; }
+  .labtop .lang button{ border:1px solid var(--line); background:#fff; color:var(--muted); border-radius:8px; padding:5px 10px; font-weight:600; cursor:pointer; font-family:var(--body); }
+  .labtop .lang button.on{ background:var(--aqua); color:#fff; border-color:var(--aqua); }
+  main{ flex:1; display:flex; min-height:0; }
+  #figwrap{ flex:1; min-width:0; position:relative; display:flex; align-items:center; justify-content:center; background:linear-gradient(160deg,#ffffff,#eef4f8); padding:14px; }
+  #fig{ position:relative; width:100%; max-width:680px; }
+  #fig svg{ width:100%; height:auto; display:block; }
+  .mk{ position:absolute; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%; background:var(--aqua); color:#fff; font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; cursor:pointer; border:2px solid #fff; box-shadow:0 2px 7px rgba(6,0,54,.22); transition:transform .12s; }
+  .mk.on{ background:var(--amarillo); color:#3a2c00; transform:scale(1.25); } .mk.seen{ outline:2px solid rgba(255,255,255,.5); }
+  aside{ width:320px; border-left:1px solid var(--line); background:var(--card); padding:14px 16px; overflow:auto; }
+  .intro{ font-size:13px; color:var(--muted); line-height:1.5; margin-bottom:12px; }
+  .ptitle{ font-size:10px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); font-weight:700; margin:6px 0 8px; }
+  .plist{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+  .plist button{ cursor:pointer; border:1.5px solid var(--line); background:#f4f7fc; color:#33415c; border-radius:9px; padding:6px 9px; font-size:12px; font-weight:700; display:flex; align-items:center; gap:5px; }
+  .plist button .n{ width:17px; height:17px; border-radius:50%; background:#dde6f2; font-size:10px; display:flex; align-items:center; justify-content:center; }
+  .plist button.on{ background:var(--aqua); color:#fff; border-color:var(--aqua); } .plist button.on .n{ background:#fff; color:var(--aqua); }
+  .expl{ background:#f0fbfe; border:1px solid #cdebf3; border-radius:12px; padding:12px 14px; min-height:90px; }
+  .expl h3{ margin:0 0 6px; font-family:var(--title); font-size:15px; color:var(--navy); } .expl p{ margin:0; font-size:13px; line-height:1.5; }
+  .prog{ font-size:11px; color:var(--muted); font-weight:700; margin-top:10px; text-align:center; }
+  .quiz{ margin-top:14px; } .qq{ font-weight:600; font-size:13px; margin:10px 0 6px; }
+  .opt{ display:block; width:100%; text-align:left; border:1.5px solid var(--line); background:#fff; border-radius:9px; padding:8px 10px; margin-bottom:5px; cursor:pointer; font-size:12.5px; font-family:var(--body); }
+  .opt.ok{ background:#effaf1; border-color:var(--good); color:var(--good); } .opt.no{ background:#fdf0f3; border-color:var(--fucsia); color:var(--fucsia); }
+  @media (max-width:760px){ main{ flex-direction:column; } #figwrap{ min-height:42vh; } aside{ width:100%; border-left:0; border-top:1px solid var(--line); max-height:52vh; } }
+  .pubfoot{ flex:0 0 auto; text-align:center; font-size:11px; padding:4px 12px; background:#fff; border-top:1px solid #e6e8ee; color:#5b6472; font-family:"Poppins",system-ui,sans-serif; }
+  .pubfoot a{ color:#0891B2; text-decoration:none; font-weight:600; } .pubfoot a:hover{ text-decoration:underline; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="labtop">
+    <img class="logo" src="../../assets/logo.png" alt="Campvs AI" onerror="this.style.display='none'"/>
+    <div class="tt"><span class="ttl" id="ttl"></span><span class="sub" id="sub"></span></div>
+    <div class="lang"><button id="bEs" class="on">ES</button><button id="bEn">EN</button></div>
+  </header>
+  <main>
+    <div id="figwrap"><div id="fig"></div></div>
+    <aside>
+      <div class="intro" id="intro"></div>
+      <div class="ptitle" id="lblParts">Partes — toca para explorar</div>
+      <div class="plist" id="plist"></div>
+      <div class="expl" id="expl"><h3 id="eName"></h3><p id="eWhat"></p></div>
+      <div class="prog" id="prog"></div>
+      <div class="quiz" id="quiz"></div>
+    </aside>
+  </main>
+  <footer class="pubfoot" id="pubfoot">by <a href="https://campvs.ai" target="_blank" rel="noopener">Campvs</a> · <a id="pf3d" href="https://campvs.ai" target="_blank" rel="noopener">Versión 3D en Campvs</a></footer>
+  <script>try{ if(new URLSearchParams(location.search).get('lang')==='en') document.getElementById('pf3d').textContent='3D version on Campvs'; }catch(e){}</script>
+</div>
+<script>
+/* ==================== DATOS ==================== */
+var DATA={
+ "id": "bio-celula",
+ "title": {
+  "es": "Explora la Célula",
+  "en": "Explore the Cell"
+ },
+ "sub": {
+  "es": "Biología · La célula",
+  "en": "Biology · The cell"
+ },
+ "intro": {
+  "es": "La <b>célula</b> es la unidad más pequeña de la vida. Esta es una célula vegetal. Toca cada parte para descubrir qué hace.",
+  "en": "The <b>cell</b> is the smallest unit of life. This is a plant cell. Tap each part to discover what it does."
+ },
+ "art": "<svg viewBox=\"0 0 400 260\"><rect x=\"20\" y=\"20\" width=\"360\" height=\"220\" rx=\"14\" fill=\"#bfe3c4\" stroke=\"#3f8f54\" stroke-width=\"4\"/><rect x=\"34\" y=\"34\" width=\"332\" height=\"192\" rx=\"10\" fill=\"#dff3e1\" stroke=\"#7bc48a\" stroke-width=\"2\"/><ellipse cx=\"200\" cy=\"130\" rx=\"120\" ry=\"70\" fill=\"#eef9ef\"/><circle cx=\"200\" cy=\"130\" r=\"34\" fill=\"#9b6bd6\" stroke=\"#6f47a8\" stroke-width=\"2\"/><circle cx=\"200\" cy=\"130\" r=\"10\" fill=\"#6f47a8\"/><ellipse cx=\"120\" cy=\"90\" rx=\"20\" ry=\"11\" fill=\"#e0732f\"/><ellipse cx=\"290\" cy=\"170\" rx=\"20\" ry=\"11\" fill=\"#e0732f\"/><ellipse cx=\"300\" cy=\"95\" rx=\"16\" ry=\"10\" fill=\"#3f8f54\"/><ellipse cx=\"110\" cy=\"175\" rx=\"16\" ry=\"10\" fill=\"#3f8f54\"/><circle cx=\"250\" cy=\"200\" r=\"26\" fill=\"#bfe0ff\" opacity=\".7\"/></svg>",
+ "parts": [
+  {
+   "x": 8,
+   "y": 30,
+   "name": {
+    "es": "Pared celular",
+    "en": "Cell wall"
+   },
+   "what": {
+    "es": "Una capa rígida que rodea y protege la célula vegetal y le da forma.",
+    "en": "A rigid layer that surrounds and protects the plant cell and gives it shape."
+   }
+  },
+  {
+   "x": 34,
+   "y": 18,
+   "name": {
+    "es": "Membrana",
+    "en": "Membrane"
+   },
+   "what": {
+    "es": "Controla qué entra y sale de la célula, como una puerta selectiva.",
+    "en": "Controls what enters and leaves the cell, like a selective gate."
+   }
+  },
+  {
+   "x": 50,
+   "y": 50,
+   "name": {
+    "es": "Núcleo",
+    "en": "Nucleus"
+   },
+   "what": {
+    "es": "El \"cerebro\": guarda el ADN y dirige todo lo que hace la célula.",
+    "en": "The \"brain\": it holds the DNA and directs everything the cell does."
+   }
+  },
+  {
+   "x": 30,
+   "y": 35,
+   "name": {
+    "es": "Mitocondria",
+    "en": "Mitochondria"
+   },
+   "what": {
+    "es": "La \"central de energía\": produce la energía que la célula necesita.",
+    "en": "The \"power plant\": it makes the energy the cell needs."
+   }
+  },
+  {
+   "x": 75,
+   "y": 37,
+   "name": {
+    "es": "Cloroplasto",
+    "en": "Chloroplast"
+   },
+   "what": {
+    "es": "Captura la luz del Sol y hace fotosíntesis (alimento). Solo en plantas.",
+    "en": "Captures sunlight and does photosynthesis (food). Plants only."
+   }
+  },
+  {
+   "x": 62,
+   "y": 77,
+   "name": {
+    "es": "Vacuola",
+    "en": "Vacuole"
+   },
+   "what": {
+    "es": "Una bolsa grande que guarda agua y nutrientes, y mantiene la célula firme.",
+    "en": "A big sac that stores water and nutrients and keeps the cell firm."
+   }
+  }
+ ],
+ "quiz": [
+  {
+   "q": {
+    "es": "¿Qué parte guarda el ADN y dirige la célula?",
+    "en": "Which part holds DNA and directs the cell?"
+   },
+   "o": [
+    {
+     "es": "El núcleo",
+     "en": "The nucleus"
+    },
+    {
+     "es": "La vacuola",
+     "en": "The vacuole"
+    },
+    {
+     "es": "La pared",
+     "en": "The wall"
+    }
+   ],
+   "a": 0
+  },
+  {
+   "q": {
+    "es": "¿Dónde se hace la fotosíntesis?",
+    "en": "Where does photosynthesis happen?"
+   },
+   "o": [
+    {
+     "es": "En la mitocondria",
+     "en": "In the mitochondria"
+    },
+    {
+     "es": "En el cloroplasto",
+     "en": "In the chloroplast"
+    },
+    {
+     "es": "En la membrana",
+     "en": "In the membrane"
+    }
+   ],
+   "a": 1
+  },
+  {
+   "q": {
+    "es": "¿Qué controla lo que entra y sale?",
+    "en": "What controls what goes in and out?"
+   },
+   "o": [
+    {
+     "es": "La membrana",
+     "en": "The membrane"
+    },
+    {
+     "es": "El núcleo",
+     "en": "The nucleus"
+    },
+    {
+     "es": "La vacuola",
+     "en": "The vacuole"
+    }
+   ],
+   "a": 0
+  }
+ ]
+};
+/* ==================== MOTOR ==================== */
+var Q=new URLSearchParams(location.search); var lang=Q.get('lang')==='en'?'en':'es';
+var accent=Q.get('color'); if(accent) document.documentElement.style.setProperty('--aqua','#'+accent.replace(/^#/,''));
+function report(kind,data){ /* sin telemetria: no se envia nada fuera de la pagina */ }
+function L(o){ return o?(o[lang]||o.es):''; } function el(id){ return document.getElementById(id); }
+var sel=-1, seen={}, quizDone=false, reported=false;
+var UI={ parts:{es:'Partes — toca para explorar',en:'Parts — tap to explore'}, prog:{es:'Explorado',en:'Explored'}, quizT:{es:'¿Qué aprendiste?',en:'What did you learn?'} };
+function renderFig(){ var f=el('fig'); f.innerHTML=DATA.art; DATA.parts.forEach(function(p,i){ var m=document.createElement('div'); m.className='mk'; m.style.left=p.x+'%'; m.style.top=p.y+'%'; m.textContent=(i+1); m.onclick=function(){ pick(i); }; m.id='mk'+i; f.appendChild(m); }); }
+function renderParts(){ el('plist').innerHTML=DATA.parts.map(function(p,i){ return '<button data-i="'+i+'"><span class="n">'+(i+1)+'</span>'+L(p.name)+'</button>'; }).join('');
+  el('plist').querySelectorAll('button').forEach(function(b){ b.onclick=function(){ pick(parseInt(b.dataset.i,10)); }; }); }
+function pick(i){ sel=i; seen[i]=1; var p=DATA.parts[i]; el('eName').textContent=L(p.name); el('eWhat').textContent=L(p.what);
+  DATA.parts.forEach(function(_,j){ var mk=el('mk'+j); if(mk){ mk.classList.toggle('on',j===i); if(seen[j]) mk.classList.add('seen'); } });
+  el('plist').querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',parseInt(b.dataset.i,10)===i); });
+  var n=Object.keys(seen).length; el('prog').textContent=L(UI.prog)+': '+n+'/'+DATA.parts.length;
+  report('learn',{part:i}); if(n>=DATA.parts.length && !reported){ reported=true; report('done',{explored:n}); }
+}
+function renderQuiz(){ var h='<div class="ptitle">'+L(UI.quizT)+'</div>'; DATA.quiz.forEach(function(q,qi){ h+='<div class="qq">'+(qi+1)+'. '+L(q.q)+'</div>'; q.o.forEach(function(o,oi){ h+='<button class="opt" data-q="'+qi+'" data-o="'+oi+'">'+L(o)+'</button>'; }); }); el('quiz').innerHTML=h;
+  el('quiz').querySelectorAll('.opt').forEach(function(b){ b.onclick=function(){ var qi=+b.dataset.q, oi=+b.dataset.o; var q=DATA.quiz[qi]; var box=b.parentNode; if(box._done) return; box._done=1;
+    el('quiz').querySelectorAll('.opt[data-q="'+qi+'"]').forEach(function(x){ if(+x.dataset.o===q.a) x.classList.add('ok'); }); if(oi!==q.a) b.classList.add('no'); report('save',{quiz:qi,ok:oi===q.a}); }; }); }
+function setLang(l){ lang=l; el('bEs').classList.toggle('on',l==='es'); el('bEn').classList.toggle('on',l==='en');
+  el('ttl').textContent=L(DATA.title); el('sub').textContent=L(DATA.sub); el('intro').innerHTML=L(DATA.intro); el('lblParts').textContent=L(UI.parts);
+  renderParts(); renderQuiz(); if(sel>=0) pick(sel); else { el('eName').textContent=L(DATA.parts[0].name)?'':''; el('prog').textContent=L(UI.prog)+': 0/'+DATA.parts.length; } }
+el('bEs').onclick=function(){ setLang('es'); }; el('bEn').onclick=function(){ setLang('en'); };
+renderFig(); setLang(lang);
+</script>
+</body>
+</html>
